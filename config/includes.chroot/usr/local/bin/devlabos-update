@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -20,13 +21,16 @@ import urllib.request
 RELEASE_FILE = "/etc/devlabos-release"
 MANIFEST_URL = "https://devlabos.devlabstudy.ovh/updates/manifest.json"
 GITHUB_API_URL = "https://api.github.com/repos/DevLabStudy/devlabos/releases/latest"
-TMP_UPDATE_DIR = "/tmp/devlabos-update"
+UPDATER_VERSION = "1.1"
 
 
 def parse_version(ver_str):
     """Zamienia ciąg wersji (np. '1.0.1') na krotkę liczb do porównania."""
     parts = re.findall(r"\d+", str(ver_str))
-    return tuple(int(p) for p in parts) if parts else (0,)
+    numbers = [int(p) for p in parts]
+    while len(numbers) > 1 and numbers[-1] == 0:
+        numbers.pop()
+    return tuple(numbers) if numbers else (0,)
 
 
 def read_local_release():
@@ -73,7 +77,7 @@ def fetch_json(url, timeout=10):
     """Pobiera i parsuje JSON z podanego adresu URL."""
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "DevLabOS-OTA-Updater/1.0"},
+        headers={"User-Agent": f"DevLabOS-OTA-Updater/{UPDATER_VERSION}"},
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
@@ -108,8 +112,8 @@ def fetch_manifest():
 
 def verify_sha256(filepath, expected_sha):
     """Weryfikuje sumę kontrolną SHA256 pobranego pliku."""
-    if not expected_sha:
-        return True
+    if not isinstance(expected_sha, str) or not re.fullmatch(r"[a-fA-F0-9]{64}", expected_sha):
+        raise ValueError("Brak poprawnej sumy SHA256 łatki OTA.")
     h = hashlib.sha256()
     with open(filepath, "rb") as fh:
         for chunk in iter(lambda: fh.read(65536), b""):
@@ -120,7 +124,7 @@ def verify_sha256(filepath, expected_sha):
 def download_file(url, dest_path):
     """Pobiera plik z podanego URL do wskazanej ścieżki."""
     os.makedirs(os.path.dirname(dest_path), exist_ok=True)
-    req = urllib.request.Request(url, headers={"User-Agent": "DevLabOS-OTA-Updater/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": f"DevLabOS-OTA-Updater/{UPDATER_VERSION}"})
     with urllib.request.urlopen(req, timeout=60) as resp, open(dest_path, "wb") as out:
         shutil.copyfileobj(resp, out)
 
@@ -164,7 +168,25 @@ def perform_update(manifest, local_info, use_pkexec=False, log_cb=None):
     log = log_cb or print
     latest = manifest.get("latest_version", local_info["VERSION"])
     current = local_info["VERSION"]
+    if not isinstance(latest, str) or not re.fullmatch(r"\d+(?:\.\d+)+", latest):
+        raise ValueError("Niepoprawny numer wersji w manifeście OTA.")
     has_ota = parse_version(latest) > parse_version(current)
+
+    target_rel = None
+    if has_ota:
+        releases = manifest.get("releases", [])
+        target_rel = next((r for r in releases if r.get("version") == latest), None)
+        if not target_rel or not target_rel.get("patch_deb_url"):
+            raise RuntimeError(f"Brak pakietu OTA dla wersji {latest}; wersja systemu nie została zmieniona.")
+        if not isinstance(target_rel.get("patch_sha256"), str) or not re.fullmatch(
+            r"[a-fA-F0-9]{64}", target_rel["patch_sha256"]
+        ):
+            raise ValueError("Brak poprawnej sumy SHA256 łatki OTA.")
+        if not os.path.isfile(RELEASE_FILE):
+            raise RuntimeError(f"Brak pliku wersji {RELEASE_FILE}; nie można wykonać aktualizacji OTA.")
+        with open(RELEASE_FILE, encoding="utf-8") as release_file:
+            if not any(line.startswith("VERSION=") for line in release_file):
+                raise RuntimeError(f"Brak pola VERSION w {RELEASE_FILE}.")
 
     commands = [
         "echo '[1/3] Aktualizacja pakietów bazowych Debian 12...'",
@@ -173,34 +195,27 @@ def perform_update(manifest, local_info, use_pkexec=False, log_cb=None):
 
     if shutil.which("dinstall"):
         commands.append("echo '[2/3] Aktualizacja narzędzia dinstall...'")
-        commands.append("dinstall --update || true")
+        commands.append("dinstall --update")
     else:
         commands.append("echo '[2/3] dinstall nie jest zainstalowany — pomijanie.'")
 
-    if has_ota:
-        releases = manifest.get("releases", [])
-        target_rel = next((r for r in releases if r.get("version") == latest), None)
-        deb_url = target_rel.get("patch_deb_url", "") if target_rel else ""
-        deb_sha = target_rel.get("patch_sha256", "") if target_rel else ""
-
-        if deb_url:
-            os.makedirs(TMP_UPDATE_DIR, exist_ok=True)
-            deb_path = os.path.join(TMP_UPDATE_DIR, f"devlabos-patch-{latest}.deb")
-            log(f"[3/3] Pobieranie łatki OTA {latest} z {deb_url}...")
-            download_file(deb_url, deb_path)
-            if not verify_sha256(deb_path, deb_sha):
+    with tempfile.TemporaryDirectory(prefix="devlabos-update-") as temp_dir:
+        if has_ota:
+            deb_path = os.path.join(temp_dir, f"devlabos-patch-{latest}.deb")
+            log(f"[3/3] Pobieranie łatki OTA {latest} z {target_rel['patch_deb_url']}...")
+            download_file(target_rel["patch_deb_url"], deb_path)
+            if not verify_sha256(deb_path, target_rel["patch_sha256"]):
                 raise RuntimeError("Błąd weryfikacji SHA256 pobranej paczki .deb!")
             commands.append(f"echo '[3/3] Instalacja łatki DevLabOS {latest}...'")
-            commands.append(f"dpkg -i '{deb_path}' && apt-get install -f -y")
-        commands.append(
-            f"sed -i 's/^VERSION=.*/VERSION=\"{latest}\"/' '{RELEASE_FILE}' || true"
-        )
-    else:
-        commands.append("echo '[3/3] System DevLabOS jest w najnowszej wersji punktowej.'")
+            commands.append(f"DEBIAN_FRONTEND=noninteractive apt-get install -y {shlex.quote(deb_path)}")
+            expression = f's/^VERSION=.*/VERSION="{latest}"/'
+            commands.append(f"sed -i {shlex.quote(expression)} {shlex.quote(RELEASE_FILE)}")
+        else:
+            commands.append("echo '[3/3] System DevLabOS jest w najnowszej wersji punktowej.'")
 
-    rc = run_privileged_script("\n".join(commands) + "\n", use_pkexec=use_pkexec, log_cb=log_cb)
-    if rc != 0:
-        raise RuntimeError(f"Proces aktualizacji zakończył się kodem błędu {rc}.")
+        rc = run_privileged_script("\n".join(commands) + "\n", use_pkexec=use_pkexec, log_cb=log_cb)
+        if rc != 0:
+            raise RuntimeError(f"Proces aktualizacji zakończył się kodem błędu {rc}.")
     log("Aktualizacja zakończona pomyślnie!")
 
 
@@ -317,7 +332,8 @@ def launch_gui():
                 text = f"System jest aktualny ({local['VERSION']}). Możesz zaktualizować pakiety Debian/dinstall."
             GLib.idle_add(lambda: (status_lbl.set_text(text), update_btn.set_sensitive(True)))
         except Exception as exc:
-            GLib.idle_add(lambda: status_lbl.set_text(f"Błąd sprawdzania: {exc}"))
+            message = f"Błąd sprawdzania: {exc}"
+            GLib.idle_add(lambda: status_lbl.set_text(message))
 
     def on_update_clicked(_btn):
         update_btn.set_sensitive(False)
@@ -343,6 +359,7 @@ def launch_gui():
 
 def main():
     parser = argparse.ArgumentParser(description="DevLabOS OTA Updater")
+    parser.add_argument("--version", action="version", version=f"devlabos-update {UPDATER_VERSION}")
     parser.add_argument("--check", action="store_true", help="Sprawdź dostępność aktualizacji")
     parser.add_argument("--cli", action="store_true", help="Wykonaj pełną aktualizację w terminalu")
     parser.add_argument("--notify", action="store_true", help="Sprawdź w tle i wyślij powiadomienie")

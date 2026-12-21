@@ -1,13 +1,13 @@
-# DevLabOS 1.0 Vanguard
+# DevLabOS v1.1
 
 [![Debian 12](https://img.shields.io/badge/base-Debian%2012%20Bookworm-A81D33?logo=debian&logoColor=white)](https://www.debian.org/releases/bookworm/)
-[![Architecture](https://img.shields.io/badge/architecture-amd64-4ade80)](#specyfikacja-vanguard)
+[![Architecture](https://img.shields.io/badge/architecture-amd64-4ade80)](#vanguard-specifications)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](LICENSE)
 [![Website](https://img.shields.io/badge/website-devlabos.devlabstudy.ovh-111827)](https://devlabos.devlabstudy.ovh)
 
 **DevLabOS** is an independent Linux distribution project by DevLabStudy. Version **1.0 Vanguard** is based on Debian 12 Bookworm and is designed around a lightweight XFCE desktop, a straightforward Calamares installer, and a clean starting point for everyday use, homelab work, and development.
 
-> **Release status:** DevLabOS 1.0 Vanguard and its checksum are published in [GitHub Releases](https://github.com/DevLabStudy/DevLabOS/releases). This repository contains the website, OTA updater sources, and concept artwork, but not the `live-build` configuration and hooks.
+> **Release status:** v1.1 is a source release of the website, updater, and system overlay. The available ISO remains **1.0 Vanguard**, published with its checksum in [GitHub Releases](https://github.com/DevLabStudy/DevLabOS/releases/tag/v1.0.0). No v1.1 ISO or OTA patch is published; the OTA manifest continues to advertise 1.0. This repository does not contain the `live-build` configuration and hooks.
 
 ## Table of contents
 
@@ -92,7 +92,7 @@ The repository's `CNAME` file was originally used for GitHub Pages; Cloudflare P
 
 ## Download and verify an ISO
 
-Download `devlabos-1.0-vanguard-amd64.iso` and its matching `.sha256` file from [GitHub Releases](https://github.com/DevLabStudy/DevLabOS/releases/latest). Keep both files in the same directory and verify the checksum before writing the image:
+Download `devlabos-1.0-vanguard-amd64.iso` and its matching `.sha256` file from [GitHub Releases v1.0.0](https://github.com/DevLabStudy/DevLabOS/releases/tag/v1.0.0). Keep both files in the same directory and verify the checksum before writing the image:
 
 ```bash
 sha256sum -c devlabos-1.0-vanguard-amd64.iso.sha256
@@ -164,7 +164,16 @@ The MIT license in [`LICENSE`](LICENSE) applies to the original website source a
 3. Po autoryzacji (`pkexec` w GUI / `sudo` w CLI) wykonuje:
    - `apt-get update && apt-get upgrade -y`
    - `dinstall --update` (jeśli `dinstall` jest zainstalowany)
-   - Jeśli w manifeście jest wyższa wersja punktowa, pobiera paczkę `.deb` do `/tmp/devlabos-update/`, weryfikuje `SHA256`, instaluje przez `dpkg -i` + `apt-get install -f -y` i aktualizuje `VERSION` w `/etc/devlabos-release`.
+   - Jeśli w manifeście jest wyższa wersja punktowa, wymaga adresu paczki `.deb` i poprawnej sumy SHA256. Pobiera ją do prywatnego katalogu tymczasowego, weryfikuje, instaluje przez APT i dopiero po powodzeniu aktualizuje `VERSION` w `/etc/devlabos-release`. Brak paczki lub sumy przerywa operację bez zmiany wersji.
+
+Wersja `1.1` w `config/includes.chroot/etc/devlabos-release` dotyczy przyszłego obrazu z tym overlayem; sama zmiana kodu ani tag nie aktualizuje istniejących instalacji. Manifest pozostaje przy `1.0`, dopóki rzeczywista łatka OTA nie zostanie przygotowana i opublikowana.
+Wersję samego narzędzia można sprawdzić poleceniem `devlabos-update --version`.
+
+Testy aktualizatora (bez instalowania pakietów lub uprawnień administratora):
+
+```bash
+python3 -m unittest discover -s tests -v
+```
 
 ### Jak wydać kolejną aktualizację punktową (np. `1.0.1`)
 1. Zbuduj paczkę `.deb` zawierającą łatkę (np. doinstalowującą `policykit-1-gnome`, `gdebi` oraz konfigurującą grupę `sudo` w istniejących instalacjach) i wgraj ją do GitHub Releases.
