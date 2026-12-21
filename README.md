@@ -160,7 +160,7 @@ The MIT license in [`LICENSE`](LICENSE) applies to the original website source a
 
 ### Jak działa `devlabos-update`
 1. Odczytuje bieżącą wersję z `/etc/devlabos-release`.
-2. Pobiera `https://devlabos.devlabstudy.ovh/updates/manifest.json` (z fallbackiem do GitHub Releases API).
+2. Pobiera i waliduje `https://devlabos.devlabstudy.ovh/updates/manifest.json`. Błąd sieci lub niepoprawny manifest jest zgłaszany; wydania GitHub mogą dotyczyć tylko źródeł lub ISO i nie są traktowane jako łatki OTA.
 3. Po autoryzacji (`pkexec` w GUI / `sudo` w CLI) wykonuje:
    - `apt-get update && apt-get upgrade -y`
    - `dinstall --update` (jeśli `dinstall` jest zainstalowany)
@@ -180,3 +180,9 @@ python3 -m unittest discover -s tests -v
 2. Oblicz sumę kontrolną paczki: `sha256sum devlabos-patch-1.0.1.deb`.
 3. Zaktualizuj `updates/manifest.json`: ustaw `"latest_version": "1.0.1"` i dodaj wpis w tablicy `"releases"` z polami `"patch_deb_url"` oraz `"patch_sha256"`.
 4. Wypchnij zmiany na `main` — strona oraz manifest OTA opublikują się automatycznie, a użytkownicy otrzymają powiadomienie przez `devlabos-update --notify`.
+
+Manifest musi być obiektem JSON z numerycznym `latest_version` (np. `1.0.1`)
+oraz tablicą `releases` zawierającą dokładnie jeden wpis o tej samej wartości
+`version`. Aktualna wersja bez łatki może mieć puste pola `patch_deb_url` i
+`patch_sha256`; publikowana łatka wymaga adresu HTTPS i 64 znaków SHA-256.
+Suma musi odpowiadać rzeczywistemu plikowi `.deb`, a nie obrazowi ISO.

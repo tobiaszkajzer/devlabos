@@ -16,18 +16,19 @@ import subprocess
 import sys
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 
 RELEASE_FILE = "/etc/devlabos-release"
 MANIFEST_URL = "https://devlabos.devlabstudy.ovh/updates/manifest.json"
-GITHUB_API_URL = "https://api.github.com/repos/DevLabStudy/devlabos/releases/latest"
 UPDATER_VERSION = "1.1"
 
 
 def parse_version(ver_str):
     """Zamienia ciąg wersji (np. '1.0.1') na krotkę liczb do porównania."""
-    parts = re.findall(r"\d+", str(ver_str))
-    numbers = [int(p) for p in parts]
+    if not isinstance(ver_str, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", ver_str):
+        raise ValueError(f"Niepoprawny numer wersji OTA: {ver_str!r}")
+    numbers = [int(p) for p in ver_str.split(".")]
     while len(numbers) > 1 and numbers[-1] == 0:
         numbers.pop()
     return tuple(numbers) if numbers else (0,)
@@ -84,30 +85,36 @@ def fetch_json(url, timeout=10):
 
 
 def fetch_manifest():
-    """Pobiera manifest OTA z oficjalnego serwera lub z GitHub Releases API."""
+    """Pobiera i waliduje manifest OTA; wydania źródeł nie są łatkami OTA."""
     try:
         data = fetch_json(MANIFEST_URL)
-        if "latest_version" in data:
-            return data, "manifest"
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
-        pass
+    except (urllib.error.URLError, OSError, ValueError) as exc:
+        raise RuntimeError(f"Nie można pobrać manifestu OTA: {exc}") from exc
+    validate_manifest(data)
+    return data, "manifest"
 
-    gh = fetch_json(GITHUB_API_URL)
-    tag = str(gh.get("tag_name", "1.0")).lstrip("v")
-    fallback = {
-        "latest_version": tag,
-        "codename": gh.get("name", "Vanguard"),
-        "channel": "stable",
-        "releases": [
-            {
-                "version": tag,
-                "notes": gh.get("body", "Wydanie DevLabOS z GitHub Releases."),
-                "patch_deb_url": "",
-                "patch_sha256": "",
-            }
-        ],
-    }
-    return fallback, "github"
+
+def validate_manifest(manifest):
+    if not isinstance(manifest, dict):
+        raise ValueError("Manifest OTA musi być obiektem JSON.")
+    latest = manifest.get("latest_version")
+    parse_version(latest)
+    releases = manifest.get("releases")
+    if not isinstance(releases, list) or not all(isinstance(item, dict) for item in releases):
+        raise ValueError("Manifest OTA musi zawierać listę wydań.")
+    matches = [item for item in releases if item.get("version") == latest]
+    if len(matches) != 1:
+        raise ValueError("Manifest OTA musi zawierać dokładnie jeden wpis najnowszej wersji.")
+    release = matches[0]
+    url = release.get("patch_deb_url", "")
+    digest = release.get("patch_sha256", "")
+    if not isinstance(url, str) or not isinstance(digest, str):
+        raise ValueError("Niepoprawny adres lub suma SHA256 łatki OTA.")
+    if url or digest:
+        parsed_url = urllib.parse.urlsplit(url)
+        if parsed_url.scheme != "https" or not parsed_url.netloc or not re.fullmatch(r"[a-fA-F0-9]{64}", digest):
+            raise ValueError("Łatka OTA wymaga adresu HTTPS i poprawnej sumy SHA256.")
+    return release
 
 
 def verify_sha256(filepath, expected_sha):
@@ -166,16 +173,14 @@ def run_privileged_script(script_body, use_pkexec=False, log_cb=None):
 def perform_update(manifest, local_info, use_pkexec=False, log_cb=None):
     """Wykonuje pełną aktualizację: apt-get, dinstall oraz opcjonalną łatkę OTA .deb."""
     log = log_cb or print
-    latest = manifest.get("latest_version", local_info["VERSION"])
+    target_rel = validate_manifest(manifest)
+    latest = manifest["latest_version"]
     current = local_info["VERSION"]
-    if not isinstance(latest, str) or not re.fullmatch(r"\d+(?:\.\d+)+", latest):
+    if not isinstance(latest, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", latest):
         raise ValueError("Niepoprawny numer wersji w manifeście OTA.")
     has_ota = parse_version(latest) > parse_version(current)
 
-    target_rel = None
     if has_ota:
-        releases = manifest.get("releases", [])
-        target_rel = next((r for r in releases if r.get("version") == latest), None)
         if not target_rel or not target_rel.get("patch_deb_url"):
             raise RuntimeError(f"Brak pakietu OTA dla wersji {latest}; wersja systemu nie została zmieniona.")
         if not isinstance(target_rel.get("patch_sha256"), str) or not re.fullmatch(
@@ -227,6 +232,8 @@ def cmd_check():
     print(f"Obecna wersja: {local['NAME']} {local['VERSION']} ({local['CODENAME']})")
     print(f"Najnowsza wersja ({source}): {latest}")
     if parse_version(latest) > parse_version(local["VERSION"]):
+        if not validate_manifest(manifest).get("patch_deb_url"):
+            raise RuntimeError(f"Manifest wskazuje {latest}, ale nie opublikowano łatki OTA.")
         print(f"Dostępna aktualizacja punktowa: {local['VERSION']} -> {latest}")
         return 0
     print("System DevLabOS jest aktualny.")
@@ -239,6 +246,8 @@ def cmd_notify():
         local = read_local_release()
         manifest, _ = fetch_manifest()
         latest = manifest.get("latest_version", local["VERSION"])
+        if parse_version(latest) > parse_version(local["VERSION"]) and not validate_manifest(manifest).get("patch_deb_url"):
+            raise RuntimeError(f"Manifest wskazuje {latest}, ale nie opublikowano łatki OTA.")
         if parse_version(latest) > parse_version(local["VERSION"]) and shutil.which("notify-send"):
             subprocess.run(
                 [
@@ -250,8 +259,9 @@ def cmd_notify():
                 ],
                 check=False,
             )
-    except Exception:
-        pass
+    except (OSError, ValueError, RuntimeError) as exc:
+        print(f"devlabos-update: {exc}", file=sys.stderr)
+        return 1
     return 0
 
 
@@ -327,6 +337,8 @@ def launch_gui():
             state["manifest"] = manifest
             latest = manifest.get("latest_version", local["VERSION"])
             if parse_version(latest) > parse_version(local["VERSION"]):
+                if not validate_manifest(manifest).get("patch_deb_url"):
+                    raise RuntimeError(f"Manifest wskazuje {latest}, ale nie opublikowano łatki OTA.")
                 text = f"Dostępna nowa wersja: {latest} (źródło: {src})"
             else:
                 text = f"System jest aktualny ({local['VERSION']}). Możesz zaktualizować pakiety Debian/dinstall."
@@ -367,13 +379,17 @@ def main():
 
     if args.notify:
         return cmd_notify()
-    if args.check:
-        return cmd_check()
-    if args.cli:
-        local = read_local_release()
-        manifest, _ = fetch_manifest()
-        perform_update(manifest, local, use_pkexec=False)
-        return 0
+    try:
+        if args.check:
+            return cmd_check()
+        if args.cli:
+            local = read_local_release()
+            manifest, _ = fetch_manifest()
+            perform_update(manifest, local, use_pkexec=False)
+            return 0
+    except (OSError, ValueError, RuntimeError) as exc:
+        print(f"devlabos-update: {exc}", file=sys.stderr)
+        return 1
     return launch_gui()
 
 

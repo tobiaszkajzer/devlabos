@@ -1574,16 +1574,37 @@
                 return response.json();
             })
             .then((manifest) => {
-                const latest = String(manifest.latest_version || "nieznana");
+                const latest = manifest?.latest_version;
                 const current = "1.0";
+                const versionPattern = /^\d+(?:\.\d+)+$/;
+                if (typeof latest !== "string" || !versionPattern.test(latest) || !Array.isArray(manifest.releases) ||
+                    !manifest.releases.every((release) => release && typeof release === "object" && !Array.isArray(release))) {
+                    throw new Error("Niepoprawny manifest OTA");
+                }
+                const matches = manifest.releases.filter((release) => release && release.version === latest);
+                if (matches.length !== 1) throw new Error("Brak jednoznacznego wpisu wydania OTA");
+                const { patch_deb_url: url = "", patch_sha256: digest = "" } = matches[0];
+                if (typeof url !== "string" || typeof digest !== "string" ||
+                    ((url || digest) && (!/^https:\/\/[^/?#]+/i.test(url) || !/^[a-fA-F0-9]{64}$/.test(digest)))) {
+                    throw new Error("Niepoprawne dane łatki OTA");
+                }
+                const parts = (version) => version.split(".").map(BigInt);
+                const a = parts(latest), b = parts(current);
+                let comparison = 0;
+                for (let i = 0; i < Math.max(a.length, b.length); i++) {
+                    if ((a[i] ?? 0n) !== (b[i] ?? 0n)) {
+                        comparison = (a[i] ?? 0n) > (b[i] ?? 0n) ? 1 : -1;
+                        break;
+                    }
+                }
                 manifestStatus.querySelector("strong").textContent = `Najnowszy manifest: ${latest}`;
-                manifestCopy.textContent = latest === current
-                    ? `DevLabOS ${current} Vanguard jest bieżącym wydaniem punktowym.`
-                    : `Manifest wskazuje wersję ${latest}; sprawdź notatki wydania przed aktualizacją.`;
+                manifestCopy.textContent = comparison > 0
+                    ? (url ? `Dla obrazu ${current} manifest wskazuje łatkę ${latest}.` : `Manifest wskazuje ${latest}, ale łatka OTA nie jest dostępna.`)
+                    : `Manifest nie wskazuje nowszej łatki dla obrazu ${current} Vanguard.`;
             })
             .catch(() => {
                 manifestStatus.querySelector("strong").textContent = "Status wydań niedostępny";
-                manifestCopy.textContent = "Nie udało się odczytać updates/manifest.json. Link do GitHub Releases pozostaje dostępny.";
+                manifestCopy.textContent = "Nie udało się pobrać lub zweryfikować updates/manifest.json. Link do GitHub Releases pozostaje dostępny.";
             });
 
         const typedCmd = document.getElementById("hero-typed-cmd");

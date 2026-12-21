@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Validate the OTA manifest and report network or missing-patch errors instead of
+  mistaking a source-only GitHub release for an installable OTA update.
+- Validate the same manifest fields on the website and compare numeric versions
+  against the published 1.0 ISO.
+
 ## v1.1
 
 - Hardened OTA updates: a newer version requires a patch and a valid SHA256,
