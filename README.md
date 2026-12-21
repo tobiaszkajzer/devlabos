@@ -7,7 +7,7 @@
 
 **DevLabOS** is an independent Linux distribution project by DevLabStudy. Version **1.0 Vanguard** is based on Debian 12 Bookworm and is designed around a lightweight XFCE desktop, a straightforward Calamares installer, and a clean starting point for everyday use, homelab work, and development.
 
-> **Release status:** The website and its preview artwork are in this repository. A downloadable ISO, release checksum, and `live-build` configuration are not currently published here. The download link points to GitHub Releases and will become usable when an ISO is released.
+> **Release status:** DevLabOS 1.0 Vanguard and its checksum are published in [GitHub Releases](https://github.com/DevLabStudy/DevLabOS/releases). This repository contains the website, OTA updater sources, and concept artwork, but not the `live-build` configuration and hooks.
 
 ## Table of contents
 
@@ -47,7 +47,7 @@ The website is [devlabos.devlabstudy.ovh](https://devlabos.devlabstudy.ovh). The
 | APT repository components | `main`, `contrib`, `non-free`, `non-free-firmware` |
 | Package management | APT |
 
-These are the target specifications for Vanguard. Check the release notes and the ISO itself when an image is published.
+These are the published specifications for Vanguard 1.0. Check the release notes for details about the current ISO.
 
 ## Repository contents
 
@@ -58,13 +58,15 @@ These are the target specifications for Vanguard. Check the release notes and th
 │   ├── screen-desktop.png    # Concept preview for the XFCE desktop
 │   └── screen-installer.png  # Concept preview for Calamares
 ├── CNAME                     # Custom-domain configuration
-├── index.html                # Responsive project website
+├── index.html                # System showcase, release status, hardware check, and roadmap
 ├── LICENSE                   # MIT license for this repository's original work
 ├── polityka-prywatnosci      # Privacy policy page
+├── updates/manifest.json     # OTA release metadata
+├── config/includes.chroot/   # Updater, launcher, release identity, and autostart notifier
 └── README.md
 ```
 
-This repository currently contains the static website and its original concept artwork. It does **not** contain an ISO, Debian packages, or the configuration and hooks needed to build an ISO with `live-build`.
+The website includes an architecture overview, live release-manifest status, a local hardware-readiness check, and filters for released versus planned roadmap work. The repository also contains the OTA updater source and manifest. It does **not** contain the configuration and hooks needed to build an ISO with `live-build`.
 
 ## Run the website locally
 
@@ -90,13 +92,13 @@ The repository's `CNAME` file was originally used for GitHub Pages; Cloudflare P
 
 ## Download and verify an ISO
 
-When a Vanguard ISO is published, download `devlabos-1.0-vanguard-amd64.iso` and its matching `.sha256` file from [GitHub Releases](https://github.com/DevLabStudy/DevLabOS/releases/latest). Keep both files in the same directory and verify the checksum before writing the image:
+Download `devlabos-1.0-vanguard-amd64.iso` and its matching `.sha256` file from [GitHub Releases](https://github.com/DevLabStudy/DevLabOS/releases/latest). Keep both files in the same directory and verify the checksum before writing the image:
 
 ```bash
 sha256sum -c devlabos-1.0-vanguard-amd64.iso.sha256
 ```
 
-Do not install an image if verification fails. No ISO or verified SHA256 value is currently available in Releases.
+Do not install an image if verification fails.
 
 ## Create a bootable USB
 

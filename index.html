@@ -3,22 +3,22 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#090c12">
-    <meta name="description" content="DevLabOS 1.0 Vanguard — autorska dystrybucja Linux oparta na Debianie 12.">
+    <meta name="theme-color" content="#f5f7fb">
+    <meta name="description" content="DevLabOS 1.0 Vanguard — niezależna dystrybucja Debian 12 z XFCE, Calamares, aktualizacjami OTA i własnym ekosystemem narzędzi.">
     <title>DevLabOS — Linux, który daje Ci kontrolę</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23090c12'/%3E%3Cpath d='M16 19h16a13 13 0 1 1 0 26H16V19Zm10 8v10h6a5 5 0 0 0 0-10h-6Z' fill='%237cf7c4'/%3E%3C/svg%3E">
     <style>
         :root {
             color-scheme: dark;
-            --bg: #090c12;
-            --surface: #10151e;
-            --surface-raised: #151c27;
-            --line: rgba(210, 225, 242, .1);
-            --text: #f1f5f9;
-            --muted: #9aa8b8;
-            --green: #4ade80;
-            --green-deep: #10b981;
-            --blue: #79b8ff;
+            --bg: #f5f7fb;
+            --surface: #ffffff;
+            --surface-raised: #edf1f8;
+            --line: rgba(28, 43, 74, .13);
+            --text: #17233b;
+            --muted: #58677f;
+            --green: #5268d8;
+            --green-deep: #394fb9;
+            --blue: #7588e8;
             --max: 1160px;
         }
 
@@ -675,6 +675,83 @@
             *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
             .reveal-on-scroll, .fade-up { opacity: 1; transform: none; }
         }
+        body { background: var(--bg); color: var(--text); }
+        .header { background: rgba(255, 255, 255, .9); box-shadow: 0 8px 28px rgba(34, 49, 83, .06); }
+        .hero { background-color: #eef2ff; background-image: linear-gradient(rgba(67, 87, 160, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(67, 87, 160, .045) 1px, transparent 1px); mask-image: none; }
+        .hero::before { border-color: rgba(82, 104, 216, .12); background: radial-gradient(circle, rgba(117, 136, 232, .13), transparent 66%); box-shadow: 0 0 0 48px rgba(82, 104, 216, .025), 0 0 0 108px rgba(117, 136, 232, .025); }
+        h1 span { background-image: linear-gradient(100deg, #4359c5 8%, #7183df 52%, #8a67c7 100%); }
+        .facts { background: #fff; }
+        .feature, .gallery-card, .download-card, .requirements-card, .install-step, .story-panel, .story-point, .use-card, .eco-card, .hw-req-card, .faq-list details, .vm-details {
+            border-color: var(--line);
+            background: #fff;
+            box-shadow: 0 12px 32px rgba(34, 49, 83, .055);
+        }
+        .feature:hover, .feature:focus-within, .gallery-card:hover, .gallery-card:focus-within, .use-card:hover, .use-card:focus-within, .story-point:hover, .download-card:hover, .requirements-card:hover, .install-step:hover {
+            border-color: rgba(82, 104, 216, .32);
+            background: #fff;
+            box-shadow: 0 18px 36px rgba(34, 49, 83, .1);
+        }
+        .feature-icon, .step-number, .iso-icon { border-color: rgba(82, 104, 216, .2); background: #eef0ff; color: var(--green); }
+        .eco-card h3, .hw-req-card h4 { color: var(--text); }
+        .eco-card p { color: var(--muted); }
+        .eco-tag { border-color: rgba(82, 104, 216, .2); background: #eef0ff; color: #4359c5; }
+        .eco-link { display: inline-flex; margin-top: 15px; color: #4359c5; font-size: 13px; font-weight: 700; text-decoration: none; }
+        .eco-link:hover { text-decoration: underline; }
+        .download-spec, .release-fact { border-color: var(--line); background: #f6f8fc; }
+        .download-card, .requirements-card { background: #fff; }
+        .download-note, .checksum-label, .checksum code, .release-fact span, .section-kicker { color: var(--muted); }
+        .checksum .checksum-value { color: #4359c5; }
+        .copy-button { border-color: var(--line); background: #f1f3fb; color: var(--text); }
+        .copy-button:hover:not(:disabled) { border-color: var(--green); color: var(--green); }
+        .install-step, .story-panel, .story-point, .use-card, .base-panel { background: #fff; }
+        .story-points { background: #f7f8fc; }
+        .release-panel { border-color: var(--line); background: linear-gradient(120deg, #eef1ff, #fff 72%); box-shadow: 0 18px 48px rgba(34, 49, 83, .08); }
+        .cta-panel { border-color: rgba(82, 104, 216, .22); background: linear-gradient(110deg, #eef1ff, #f8f6ff); box-shadow: 0 14px 36px rgba(34, 49, 83, .06); }
+        .timeline-item { border-color: var(--line); background: #fff; box-shadow: 0 12px 32px rgba(34, 49, 83, .055); }
+        .timeline-item h3 { color: var(--text); }
+        .timeline-item p, .changelog-extra { color: var(--muted); }
+        .timeline-item::after { border-color: var(--bg); background: var(--green); }
+        .timeline-badge { background: #eef0ff; color: #4359c5; }
+        .changelog-extra { border-color: var(--line); }
+        .base-panel { box-shadow: 0 18px 48px rgba(34, 49, 83, .08); }
+        .base-visual { background-color: #eef2fc; }
+        .base-visual::before, .base-visual::after { border-color: rgba(82, 104, 216, .18); }
+        .debian-mark { border-color: rgba(82, 104, 216, .25); background: linear-gradient(145deg, #fff, #edf0fc); }
+        .status-badge { border-color: rgba(82, 104, 216, .2); background: #eef0ff; color: #4359c5; }
+        .status-dot { background: var(--green); box-shadow: none; animation: none; }
+        .float-card, .float-card:hover, .float-card:focus-visible, .hero-badge.is-open .float-card {
+            border-color: var(--line);
+            background: rgba(255, 255, 255, .96);
+            color: var(--text);
+            box-shadow: 0 12px 30px rgba(34, 49, 83, .12);
+        }
+        .float-card:hover, .float-card:focus-visible, .hero-badge.is-open .float-card { border-color: rgba(82, 104, 216, .35); }
+        .float-icon { background: #eef0ff; color: #4359c5; }
+        .float-copy { color: var(--muted); }
+        .hero-terminal { border-color: var(--line); box-shadow: 0 18px 42px rgba(34, 49, 83, .16); }
+        .architecture-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+        .architecture-node { position: relative; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+        .architecture-node span { display: block; color: var(--green); font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .architecture-node strong { display: block; margin-top: 7px; font-size: 15px; }
+        .architecture-node p { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+        .manifest-status { margin-top: 22px; padding: 14px 17px; border: 1px solid var(--line); border-radius: 10px; background: #f6f8fc; color: var(--muted); font-size: 13px; }
+        .manifest-status strong { color: var(--text); }
+        .readiness-panel { display: grid; grid-template-columns: .8fr 1.2fr; gap: 24px; padding: 28px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 14px 36px rgba(34, 49, 83, .06); }
+        .readiness-form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-content: start; }
+        .readiness-form label { display: grid; gap: 7px; color: var(--muted); font-size: 12px; font-weight: 650; }
+        .readiness-form select, .readiness-form input { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); font: inherit; }
+        .readiness-result { align-self: stretch; padding: 20px; border-radius: 12px; background: #eef1ff; }
+        .readiness-result strong { display: block; color: #394fb9; font-size: 17px; }
+        .readiness-result p { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+        .roadmap-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0 28px; }
+        .roadmap-filters button { padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--muted); cursor: pointer; font: inherit; font-size: 12px; }
+        .roadmap-filters button[aria-pressed="true"] { border-color: var(--green); background: #eef0ff; color: #394fb9; }
+        .timeline-item[hidden] { display: none; }
+        @media (max-width: 760px) {
+            .architecture-flow { grid-template-columns: repeat(2, 1fr); }
+            .readiness-panel { grid-template-columns: 1fr; }
+            .readiness-form { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -687,12 +764,12 @@
             </a>
             <div class="nav-links">
                 <a href="#features">Możliwości</a>
-                <a href="#ecosystem">Ekosystem</a>
-                <a href="#updates">Aktualizacje</a>
-                <a href="#gallery">Galeria</a>
+                <a href="#o-systemie">Architektura</a>
+                <a href="#gallery">Demo</a>
+                <a href="#ecosystem">Narzędzia</a>
+                <a href="#updates">Roadmap</a>
                 <a href="#download">Pobierz</a>
-                <a href="#install">Instalacja</a>
-                <a href="#faq">FAQ</a>
+                <a href="#readiness">Sprzęt</a>
                 <a class="nav-cta" href="https://www.devlabstudy.ovh/kontakt">Kontakt <span aria-hidden="true">↗</span></a>
             </div>
         </nav>
@@ -705,7 +782,7 @@
                     <div class="status-badge"><span class="status-dot" aria-hidden="true"></span> v1.0 Vanguard • Stable</div>
                     <div class="eyebrow">System operacyjny od DevLabStudy</div>
                     <h1>Twój system.<br><span>Twoje zasady.</span></h1>
-                    <p class="hero-copy"><strong>DevLabOS 1.0 „Vanguard”</strong> to autorska dystrybucja Linux oparta na Debianie 12 Bookworm ze środowiskiem XFCE, instalatorem Calamares oraz pełną integracją z menedżerem <code>dinstall</code> v2.0+ i aktualizacjami OTA.</p>
+                    <p class="hero-copy"><strong>DevLabOS 1.0 „Vanguard”</strong> to pełna dystrybucja Linux oparta na Debianie 12 Bookworm: pulpit XFCE, instalator Calamares, aktualizacje OTA i ekosystem narzędzi. <code>dinstall</code> jest osobnym, opcjonalnym instalatorem pakietów — nie samym systemem.</p>
                     <div class="actions">
                         <a class="button button-primary" href="#download">Pobierz ISO (1.0 Vanguard) <span class="button-arrow" aria-hidden="true">↓</span></a>
                         <a class="button" href="https://github.com/DevLabStudy/DevLabOS">Zobacz projekt <span class="button-arrow" aria-hidden="true">↗</span></a>
@@ -873,12 +950,13 @@
                 <div class="ecosystem-grid">
                     <article class="eco-card spotlight-card fade-up">
                         <h3>Menedżer pakietów dinstall v2.0+</h3>
-                        <p>Autorski menedżer pakietów z natywną obsługą paczek <code>.deb</code> oraz <code>.AppImage</code>, ciemnym motywem GTK3, trybem <code>--portable</code> i automatycznymi aktualizacjami CLI/GUI.</p>
+                        <p>Osobne, opcjonalne narzędzie — nie element wymagany do działania systemu. Obsługuje natywne menedżery pakietów, GUI GTK, terminal i tryb <code>--portable</code>.</p>
                         <div class="eco-tags">
                             <span class="eco-tag">.deb &amp; .AppImage</span>
                             <span class="eco-tag">GTK3 Dark</span>
                             <span class="eco-tag">--portable</span>
                         </div>
+                        <a class="eco-link" href="https://dinstall.devlabstudy.ovh/" target="_blank" rel="noopener noreferrer">Strona instalatora Dinstall ↗</a>
                     </article>
                     <article class="eco-card spotlight-card fade-up">
                         <h3>DevLabOS OTA Updater (devlabos-update)</h3>
@@ -898,10 +976,15 @@
                 <div class="section-heading fade-up">
                     <div class="eyebrow">Changelog / Roadmap</div>
                     <h2>Aktualizacje i historia wydań.</h2>
-                    <p>Śledź rozwój DevLabOS — od stabilnego wydania 1.0 „Vanguard” po nadchodzące aktualizacje punktowe OTA.</p>
+                    <p>Oddzielamy elementy wydane od planów — filtruj historię i sprawdź status kolejnych prac.</p>
+                </div>
+                <div class="roadmap-filters" role="group" aria-label="Filtruj oś czasu">
+                    <button type="button" data-roadmap-filter="all" aria-pressed="true">Wszystkie</button>
+                    <button type="button" data-roadmap-filter="released" aria-pressed="false">Wydane</button>
+                    <button type="button" data-roadmap-filter="planned" aria-pressed="false">Planowane</button>
                 </div>
                 <div class="timeline">
-                    <article class="timeline-item spotlight-card fade-up">
+                    <article class="timeline-item spotlight-card fade-up" data-roadmap-status="released">
                         <span class="timeline-badge">Wydanie stabilne · 1.0</span>
                         <h3>DevLabOS 1.0 „Vanguard”</h3>
                         <p>Baza Debian 12 Bookworm, lekkie środowisko XFCE, instalator graficzny Calamares oraz optymalizacja pod starszy i nowoczesny sprzęt x86_64.</p>
@@ -912,17 +995,17 @@
                             </ul>
                         </div>
                     </article>
-                    <article class="timeline-item spotlight-card fade-up">
-                        <span class="timeline-badge">Ekosystem · dinstall v2.0.5+</span>
-                        <h3>Aktualizacja ekosystemu (Integracja z dinstall v2.0.5+)</h3>
-                        <p>Natywna obsługa pakietów <code>.deb</code> i <code>.AppImage</code>, ciemny motyw GTK3, tryb <code>--portable</code> oraz automatyczne aktualizacje CLI/GUI.</p>
+                    <article class="timeline-item spotlight-card fade-up" data-roadmap-status="released">
+                        <span class="timeline-badge">Ekosystem · dinstall v2.1.1</span>
+                        <h3>Aktualizacja ekosystemu (Dinstall 2.1.1)</h3>
+                        <p>Installer GTK i CLI z aktualizacjami AppImage oraz .deb, weryfikacją SHA256 i natywną obsługą menedżerów pakietów.</p>
                         <div class="changelog-extra" id="changelog-dinstall">
                             <ul>
                                 <li>Bezpośrednia integracja z menu XFCE i automatyczne sprawdzanie aktualizacji narzędzia.</li>
                             </ul>
                         </div>
                     </article>
-                    <article class="timeline-item spotlight-card fade-up">
+                    <article class="timeline-item spotlight-card fade-up" data-roadmap-status="planned">
                         <span class="timeline-badge">OTA &amp; Roadmap · v1.0.1 / v1.1</span>
                         <h3>System aktualizacji OTA (devlabos-update) i nadchodzące v1.0.1 / v1.1</h3>
                         <p>Aktualizacje punktowe bez reinstalacji całego ISO, fabrycznie skonfigurowane <code>policykit-1-gnome</code>, <code>gdebi</code>, automatyczne uprawnienia <code>sudo</code> w Calamares oraz nowe tapety i profil terminala DevLabOS.</p>
@@ -963,6 +1046,10 @@
                             <a class="button button-download" href="https://github.com/devlabstudy/devlabos/releases/latest/download/devlabos-1.0-vanguard-amd64.iso">Pobierz ISO <span class="button-arrow" aria-hidden="true">↓</span></a>
                             <a class="button" href="https://github.com/devlabstudy/devlabos/releases/latest">Zobacz wydanie <span class="button-arrow" aria-hidden="true">↗</span></a>
                         </div>
+                        <div class="manifest-status" id="manifest-status" role="status" aria-live="polite">
+                            <strong>Sprawdzanie manifestu wydań…</strong>
+                            <p id="manifest-status-copy">Pobieram wersję i opis aktualizacji z manifestu projektu.</p>
+                        </div>
                         <p class="download-note">Wydanie v1.0.0 (Vanguard) · Rozmiar obrazu: 1.4 GB · Gotowe do pobrania z GitHub Releases.</p>
                         <div class="checksum">
                             <div><span class="checksum-label">SUMA KONTROLNA SHA256</span><code id="iso-sha256" class="checksum-value" data-sha256="d6b004a1f7d03e33b29ddbfbed050352782bbe773edd3b4fd51296d687b504f0">d6b004a1f7d03e33b29ddbfbed050352782bbe773edd3b4fd51296d687b504f0</code></div>
@@ -974,6 +1061,36 @@
                         <div class="requirement"><span>Minimalne</span><ul><li>Architektura x86_64 (2 rdzenie)</li><li>2 GB pamięci RAM</li><li>20 GB przestrzeni dyskowej</li></ul></div>
                         <div class="requirement"><span>Zalecane</span><ul><li>CPU 4 rdzenie</li><li>4+ GB pamięci RAM</li><li>25+ GB na dysku SSD</li></ul></div>
                     </aside>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="readiness">
+            <div class="wrap">
+                <div class="section-heading">
+                    <div class="eyebrow">Przed pobraniem</div>
+                    <h2>Sprawdź, czy sprzęt pasuje.</h2>
+                    <p>Prosty lokalny test porównuje architekturę, pamięć i miejsce na dysku z wymaganiami Vanguard. Dane pozostają w tej przeglądarce.</p>
+                </div>
+                <div class="readiness-panel">
+                    <div class="readiness-form">
+                        <label for="readiness-arch">Architektura
+                            <select id="readiness-arch">
+                                <option value="x86_64">x86_64 / amd64</option>
+                                <option value="other">Inna architektura</option>
+                            </select>
+                        </label>
+                        <label for="readiness-ram">Pamięć RAM (GB)
+                            <input id="readiness-ram" type="number" min="1" max="512" value="4">
+                        </label>
+                        <label for="readiness-disk">Wolne miejsce (GB)
+                            <input id="readiness-disk" type="number" min="1" max="10000" value="25">
+                        </label>
+                    </div>
+                    <div class="readiness-result" id="readiness-result" role="status" aria-live="polite">
+                        <strong>Sprawdzanie wymagań…</strong>
+                        <p>Minimum: x86_64, 2 GB RAM i 20 GB miejsca. Zalecane: 4 GB RAM i 25 GB miejsca.</p>
+                    </div>
                 </div>
             </div>
         </section>
@@ -1026,6 +1143,12 @@
                         <span class="base-tag">DEBIAN GNU/LINUX 12 · BOOKWORM</span>
                     </div>
                     <div class="base-visual" aria-hidden="true"><span class="debian-mark">∞</span></div>
+                </div>
+                <div class="architecture-flow" aria-label="Warstwy architektury DevLabOS">
+                    <article class="architecture-node"><span>01 / FUNDAMENT</span><strong>Debian 12</strong><p>Bookworm, APT i stabilne repozytoria Debiana.</p></article>
+                    <article class="architecture-node"><span>02 / PULPIT</span><strong>XFCE 4.18</strong><p>Lekka sesja Live z motywem Adwaita-dark.</p></article>
+                    <article class="architecture-node"><span>03 / INSTALACJA</span><strong>Calamares</strong><p>Graficzna ścieżka instalacji systemu na dysku.</p></article>
+                    <article class="architecture-node"><span>04 / UTRZYMANIE</span><strong>OTA + APT</strong><p>Manifest wersji, aktualizacje systemu i opcjonalny dinstall.</p></article>
                 </div>
             </div>
         </section>
@@ -1148,7 +1271,7 @@
                     </details>
                     <details>
                         <summary>Jak zbudować własną wersję obrazu ze źródeł?</summary>
-                        <div class="faq-answer"><p>Konfiguracja <code>live-build</code> wraz z hookami jest dostępna w <a href="https://github.com/DevLabStudy/DevLabOS">repozytorium projektu na GitHubie</a>.</p></div>
+                        <div class="faq-answer"><p>To repozytorium zawiera stronę i podglądy projektu; konfiguracja <code>live-build</code> oraz hooki nie są tu obecnie publikowane. Zobacz <a href="https://github.com/DevLabStudy/DevLabOS">repozytorium projektu</a>, aby śledzić dostępny kod.</p></div>
                     </details>
                 </div>
             </div>
@@ -1394,13 +1517,77 @@
             });
         }
 
+        const roadmapFilters = [...document.querySelectorAll("[data-roadmap-filter]")];
+        const roadmapItems = [...document.querySelectorAll("[data-roadmap-status]")];
+        roadmapFilters.forEach((button) => {
+            button.addEventListener("click", () => {
+                const filter = button.dataset.roadmapFilter;
+                roadmapFilters.forEach((option) => {
+                    option.setAttribute("aria-pressed", String(option === button));
+                });
+                roadmapItems.forEach((item) => {
+                    item.hidden = filter !== "all" && item.dataset.roadmapStatus !== filter;
+                });
+            });
+        });
+
+        const readinessArch = document.getElementById("readiness-arch");
+        const readinessRam = document.getElementById("readiness-ram");
+        const readinessDisk = document.getElementById("readiness-disk");
+        const readinessResult = document.getElementById("readiness-result");
+        const updateReadiness = () => {
+            const ram = Number(readinessRam.value);
+            const disk = Number(readinessDisk.value);
+            const missing = [];
+            if (readinessArch.value !== "x86_64") missing.push("architektura x86_64");
+            if (!Number.isFinite(ram) || ram < 2) missing.push("co najmniej 2 GB RAM");
+            if (!Number.isFinite(disk) || disk < 20) missing.push("co najmniej 20 GB miejsca");
+            if (missing.length) {
+                readinessResult.querySelector("strong").textContent = "Poniżej wymagań minimalnych";
+                readinessResult.querySelector("p").textContent = `Brakuje: ${missing.join(", ")}.`;
+                return;
+            }
+            const recommended = ram >= 4 && disk >= 25;
+            readinessResult.querySelector("strong").textContent = recommended
+                ? "Spełnia wymagania zalecane"
+                : "Spełnia wymagania minimalne";
+            readinessResult.querySelector("p").textContent = recommended
+                ? "Sprzęt spełnia zalecenia dla DevLabOS Vanguard."
+                : "System powinien działać; rozważ 4 GB RAM i 25 GB miejsca dla większego komfortu.";
+        };
+        [readinessArch, readinessRam, readinessDisk].forEach((input) => {
+            input.addEventListener("input", updateReadiness);
+            input.addEventListener("change", updateReadiness);
+        });
+        updateReadiness();
+
+        const manifestStatus = document.getElementById("manifest-status");
+        const manifestCopy = document.getElementById("manifest-status-copy");
+        fetch("updates/manifest.json", { cache: "no-cache" })
+            .then((response) => {
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return response.json();
+            })
+            .then((manifest) => {
+                const latest = String(manifest.latest_version || "nieznana");
+                const current = "1.0";
+                manifestStatus.querySelector("strong").textContent = `Najnowszy manifest: ${latest}`;
+                manifestCopy.textContent = latest === current
+                    ? `DevLabOS ${current} Vanguard jest bieżącym wydaniem punktowym.`
+                    : `Manifest wskazuje wersję ${latest}; sprawdź notatki wydania przed aktualizacją.`;
+            })
+            .catch(() => {
+                manifestStatus.querySelector("strong").textContent = "Status wydań niedostępny";
+                manifestCopy.textContent = "Nie udało się odczytać updates/manifest.json. Link do GitHub Releases pozostaje dostępny.";
+            });
+
         const typedCmd = document.getElementById("hero-typed-cmd");
         const typedOut = document.getElementById("hero-typed-out");
         if (typedCmd && typedOut) {
             const snippets = [
                 { cmd: "neofetch --os", out: "DevLabOS 1.0 Vanguard • Debian 12 Bookworm (x86_64) • XFCE 4.18" },
                 { cmd: "devlabos-update --check", out: "System aktualny (v1.0 Vanguard) • Wszystkie pakiety gotowe" },
-                { cmd: "dinstall --gui", out: "dinstall v2.0.5+ • Obsługa .deb i .AppImage aktywna" }
+                { cmd: "dinstall --gui", out: "dinstall v2.1.1 • natywne pakiety APT" }
             ];
             let sIdx = 0;
             let cIdx = 0;
