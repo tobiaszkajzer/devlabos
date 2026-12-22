@@ -7,7 +7,7 @@
 
 **DevLabOS** is an independent Linux distribution project by DevLabStudy. Version **1.0 Vanguard** is based on Debian 12 Bookworm and is designed around a lightweight XFCE desktop, a straightforward Calamares installer, and a clean starting point for everyday use, homelab work, and development.
 
-> **Release status:** v1.1 is a source release of the website, updater, and system overlay. The available ISO remains **1.0 Vanguard**, published with its checksum in [GitHub Releases](https://github.com/DevLabStudy/DevLabOS/releases/tag/v1.0.0). No v1.1 ISO or OTA patch is published; the OTA manifest continues to advertise 1.0. This repository does not contain the `live-build` configuration and hooks.
+> **Release status:** v1.1 is a source release of the website, updater, and system overlay. The available ISO remains **1.0 Vanguard**, published with its checksum in [the v1.0.0 release](https://github.com/tobiaszkajzer/devlabos/releases/tag/v1.0.0). No v1.1 ISO or OTA patch is published; the OTA manifest continues to advertise 1.0. This repository does not contain the `live-build` configuration and hooks.
 
 ## Table of contents
 
@@ -92,7 +92,7 @@ The repository's `CNAME` file was originally used for GitHub Pages; Cloudflare P
 
 ## Download and verify an ISO
 
-Download `devlabos-1.0-vanguard-amd64.iso` and its matching `.sha256` file from [GitHub Releases v1.0.0](https://github.com/DevLabStudy/DevLabOS/releases/tag/v1.0.0). Keep both files in the same directory and verify the checksum before writing the image:
+Download `devlabos-1.0-vanguard-amd64.iso` and its matching `.sha256` file from [GitHub Releases v1.0.0](https://github.com/tobiaszkajzer/devlabos/releases/tag/v1.0.0). Keep both files in the same directory and verify the checksum before writing the image:
 
 ```bash
 sha256sum -c devlabos-1.0-vanguard-amd64.iso.sha256
@@ -136,8 +136,8 @@ Bug reports, corrections, and improvements are welcome. For website changes, ope
 
 - **Contact:** [devlabstudy.ovh/kontakt](https://www.devlabstudy.ovh/kontakt)
 - **DevLabStudy:** [www.devlabstudy.ovh](https://www.devlabstudy.ovh)
-- **Repository:** [github.com/DevLabStudy/DevLabOS](https://github.com/DevLabStudy/DevLabOS)
-- **Releases:** [GitHub Releases](https://github.com/DevLabStudy/DevLabOS/releases)
+- **Repository:** [github.com/DevLabStudy/devlabos-vanguard](https://github.com/DevLabStudy/devlabos-vanguard)
+- **ISO release:** [v1.0.0](https://github.com/tobiaszkajzer/devlabos/releases/tag/v1.0.0)
 
 The `live-build` configuration and hooks are not part of this repository at this time. If they are published separately, use their own repository instructions to build a custom image.
 
@@ -151,7 +151,7 @@ The MIT license in [`LICENSE`](LICENSE) applies to the original website source a
 ## System aktualizacji punktowych OTA (`devlabos-update`) i struktura strony
 
 ### Struktura plików
-- `index.html` — strona główna DevLabOS 1.0 „Vanguard” (z animacjami CSS/Vanilla JS, sekcją ekosystemu `dinstall` v2.0+ oraz osią aktualizacji `#updates`).
+- `index.html` — strona główna DevLabOS 1.0 „Vanguard” z osobnym rozdzieleniem ISO, kodu v1.1, manifestu OTA i relacji z opcjonalnym `dinstall`.
 - `updates/manifest.json` — zdalny manifest OTA serwowany pod `https://devlabos.devlabstudy.ovh/updates/manifest.json`.
 - `config/includes.chroot/etc/devlabos-release` — plik identyfikacji wersji systemu (`/etc/devlabos-release`).
 - `config/includes.chroot/usr/local/bin/devlabos-update` — narzędzie aktualizacyjne w Pythonie 3 (GTK 3 GUI + tryby `--check`, `--cli`, `--notify`).

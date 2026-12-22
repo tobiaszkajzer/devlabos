@@ -1,1646 +1,550 @@
 <!doctype html>
-<html lang="pl">
+<html lang="pl" data-theme="dark">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f7fb">
-    <meta name="description" content="DevLabOS 1.0 Vanguard — niezależna dystrybucja Debian 12 z XFCE, Calamares, aktualizacjami OTA i własnym ekosystemem narzędzi.">
-    <title>DevLabOS — Linux, który daje Ci kontrolę</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23090c12'/%3E%3Cpath d='M16 19h16a13 13 0 1 1 0 26H16V19Zm10 8v10h6a5 5 0 0 0 0-10h-6Z' fill='%237cf7c4'/%3E%3C/svg%3E">
-    <style>
-        :root {
-            color-scheme: dark;
-            --bg: #f5f7fb;
-            --surface: #ffffff;
-            --surface-raised: #edf1f8;
-            --line: rgba(28, 43, 74, .13);
-            --text: #17233b;
-            --muted: #58677f;
-            --green: #5268d8;
-            --green-deep: #394fb9;
-            --blue: #7588e8;
-            --max: 1160px;
-        }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DevLabOS Vanguard — stabilny obraz ISO 1.0.0 oparty na Debianie 12, XFCE 4.18 i Calamares. Aktualny kod/overlay v1.1 jest rozwijany osobno.">
+  <meta property="og:title" content="DevLabOS Vanguard — Debian 12 dla homelabu">
+  <meta property="og:description" content="ISO 1.0.0, kod/overlay 1.1, Linux 6.1 LTS, XFCE 4.18, Calamares i system aktualizacji DevLabOS.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://devlabos.devlabstudy.ovh/">
+  <meta property="og:image" content="https://www.devlabstudy.ovh/assets/images/social-preview.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://devlabos.devlabstudy.ovh/">
+  <title>DevLabOS Vanguard — Debian 12, XFCE i warstwa homelab</title>
+  <script>
+    try {
+      const saved = localStorage.getItem("devlabos-theme");
+      if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    } catch (_) {}
+  </script>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #131c2e;
+      --surface-2: #19253a;
+      --surface-image: #0e1822;
+      --text: #e6edf7;
+      --muted: #94a3b8;
+      --line: rgba(148, 163, 184, .16);
+      --accent: #4ade80;
+      --accent-strong: #22c55e;
+      --accent-ink: #061b0e;
+      --amber: #fbbf24;
+      --radius: 16px;
+      --radius-lg: 24px;
+      --shadow: 0 24px 60px -38px rgba(0, 0, 0, .85);
+      --max: 1180px;
+    }
 
-        * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body {
-            margin: 0;
-            background:
-                radial-gradient(ellipse at 75% 4%, rgba(52, 104, 139, .19), transparent 34rem),
-                var(--bg);
-            color: var(--text);
-            font: 16px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            -webkit-font-smoothing: antialiased;
-        }
-        a { color: inherit; }
-        a:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
-        .wrap { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
-        .header {
-            position: sticky;
-            z-index: 5;
-            top: 0;
-            border-bottom: 1px solid var(--line);
-            background: rgba(9, 12, 18, .8);
-            backdrop-filter: blur(12px);
-        }
-        .nav { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-        .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 750; letter-spacing: -.04em; }
-        .brand-mark {
-            display: grid;
-            width: 36px;
-            height: 36px;
-            place-items: center;
-            border: 1px solid rgba(74, 222, 128, .45);
-            border-radius: 12px;
-            background: linear-gradient(145deg, rgba(74, 222, 128, .14), rgba(121, 184, 255, .08));
-            color: var(--green);
-            font-size: 19px;
-            line-height: 1;
-            box-shadow: 0 0 24px rgba(74, 222, 128, .12);
-        }
-        .brand-name { font-size: 19px; }
-        .brand-name span { color: var(--green); }
-        .nav-links { display: flex; align-items: center; gap: 18px; color: var(--muted); font-size: 13px; white-space: nowrap; }
-        .nav-links a { text-decoration: none; transition: color .2s ease; }
-        .nav-links a:hover { color: var(--text); }
-        .nav-links a.active:not(.nav-cta) { color: var(--green); }
-        .nav-links a.active:not(.nav-cta)::after { display: block; height: 1px; margin-top: 2px; background: var(--green); content: ""; }
-        .nav-links .nav-cta { color: var(--text); border: 1px solid var(--line); border-radius: 9px; padding: 9px 14px; }
+    html[data-theme="light"] {
+      --bg: #f7f6f3;
+      --surface: #ffffff;
+      --surface-2: #f0f5f1;
+      --surface-image: #eaf2ed;
+      --text: #19211d;
+      --muted: #5d6c65;
+      --line: #dce5de;
+      --accent: #138a52;
+      --accent-strong: #0f7c49;
+      --accent-ink: #ffffff;
+      --amber: #a85d08;
+      --shadow: 0 22px 48px -36px rgba(12, 42, 25, .45);
+    }
 
-        .hero {
-            position: relative;
-            overflow: hidden;
-            padding: 112px 0 96px;
-            background-image:
-                linear-gradient(rgba(141, 171, 192, .035) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(141, 171, 192, .035) 1px, transparent 1px);
-            background-size: 54px 54px;
-            mask-image: linear-gradient(to bottom, #000 0%, #000 74%, transparent 100%);
-        }
-        .hero::before {
-            position: absolute;
-            top: -40px;
-            right: calc(50% - 760px);
-            width: 680px;
-            height: 680px;
-            border: 1px solid rgba(74, 222, 128, .12);
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(21, 62, 66, .16), transparent 66%);
-            box-shadow: 0 0 0 44px rgba(74, 222, 128, .025), 0 0 0 100px rgba(121, 184, 255, .025);
-            content: "";
-            pointer-events: none;
-        }
-        .hero-inner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, .92fr); align-items: center; gap: 54px; }
-        section[id] { scroll-margin-top: 112px; }
-        .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--green); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-        .eyebrow::before { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 14px rgba(74, 222, 128, .8); content: ""; }
-        h1 { max-width: 720px; margin: 24px 0 20px; font-size: clamp(52px, 7.2vw, 88px); line-height: .96; letter-spacing: -.08em; }
-        h1 span {
-            background: linear-gradient(100deg, #4ade80 8%, #86efac 50%, #10b981 100%);
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .hero-copy { max-width: 610px; margin: 0; color: var(--muted); font-size: 18px; }
-        .hero-copy strong { color: var(--text); font-weight: 600; }
-        .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-        .button { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 18px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; font-weight: 650; text-decoration: none; transition: transform .2s ease, border-color .2s ease, background .2s ease; }
-        .button:hover { transform: translateY(-2px); border-color: rgba(74, 222, 128, .45); }
-        .button-primary { border-color: var(--green); background: var(--green); color: #07110e; }
-        .button-primary:hover { background: #a0ffda; }
-        .button-arrow { font-size: 18px; line-height: 1; }
-        .version-note { display: flex; align-items: center; gap: 10px; margin-top: 26px; color: var(--muted); font-size: 13px; }
-        .version-note span { padding: 4px 8px; border: 1px solid rgba(121, 184, 255, .2); border-radius: 6px; background: rgba(121, 184, 255, .07); color: var(--blue); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      overflow-x: clip;
+      background:
+        radial-gradient(circle at 85% -10%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 36rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; height: auto; display: block; }
+    button { font: inherit; }
+    code, pre, .mono { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    .container { width: min(calc(100% - 40px), var(--max)); margin-inline: auto; }
+    main { padding: 42px 0 80px; }
+    section { scroll-margin-top: 96px; }
+    .section { padding-top: 72px; }
+    .muted { color: var(--muted); }
 
-        .hero-visual { position: relative; min-height: 440px; display: grid; place-items: center; isolation: isolate; }
-        .visual-glow { position: absolute; width: 330px; height: 330px; border-radius: 50%; background: rgba(58, 210, 170, .17); filter: blur(80px); }
-        .visual-ring, .visual-ring::before, .visual-ring::after {
-            position: absolute;
-            width: 365px;
-            height: 365px;
-            border: 1px solid rgba(74, 222, 128, .18);
-            border-radius: 50%;
-            content: "";
-        }
-        .visual-ring { transform: rotateX(66deg) rotate(-24deg); box-shadow: 0 0 54px rgba(74, 222, 128, .08); }
-        .visual-ring::before { inset: -28px; width: 419px; height: 419px; border-color: rgba(121, 184, 255, .12); transform: rotate(38deg); }
-        .visual-ring::after { inset: 34px; width: 297px; height: 297px; border-color: rgba(74, 222, 128, .1); transform: rotate(-52deg); }
-        .visual-star { position: absolute; z-index: 1; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 18px 4px rgba(74, 222, 128, .42); }
-        .visual-star-one { top: 73px; right: 88px; }
-        .visual-star-two { bottom: 80px; left: 47px; width: 5px; height: 5px; background: var(--blue); box-shadow: 0 0 16px 3px rgba(121, 184, 255, .42); }
-        .os-emblem {
-            position: relative;
-            z-index: 2;
-            width: 206px;
-            height: 206px;
-            display: grid;
-            place-items: center;
-            border: 1px solid rgba(196, 255, 232, .36);
-            border-radius: 50px;
-            background: linear-gradient(145deg, rgba(27, 47, 54, .9), rgba(13, 19, 28, .94) 62%);
-            box-shadow: 0 35px 100px rgba(0, 0, 0, .48), inset 0 1px rgba(255, 255, 255, .12), 0 0 80px rgba(74, 222, 128, .12);
-            transform: rotate(-8deg);
-            color: inherit;
-            cursor: pointer;
-            padding: 0;
-            appearance: none;
-            transition: transform .35s cubic-bezier(.2, .8, .2, 1), border-color .3s ease, box-shadow .3s ease;
-        }
-        .os-emblem::before { position: absolute; inset: 11px; border: 1px solid rgba(74, 222, 128, .14); border-radius: 40px; content: ""; }
-        .os-emblem svg { width: 103px; height: 103px; filter: drop-shadow(0 0 22px rgba(74, 222, 128, .28)); }
-        .hero-visual:has(.os-emblem:hover) .os-emblem,
-        .hero-visual:has(.os-emblem:focus-visible) .os-emblem,
-        .os-emblem.is-open {
-            border-color: rgba(74, 222, 128, .5);
-            box-shadow: 0 35px 110px rgba(0, 0, 0, .5), inset 0 1px rgba(255, 255, 255, .16), 0 0 95px rgba(74, 222, 128, .3);
-            transform: rotate(0deg) scale(1.04);
-        }
-        .hero-visual:has(.os-emblem:hover) .visual-ring,
-        .hero-visual:has(.os-emblem:focus-visible) .visual-ring,
-        .hero-visual:has(.os-emblem.is-open) .visual-ring { border-color: rgba(74, 222, 128, .4); box-shadow: 0 0 90px rgba(74, 222, 128, .2); }
-        .hero-visual:has(.os-emblem:hover) .visual-ring::before,
-        .hero-visual:has(.os-emblem:focus-visible) .visual-ring::before,
-        .hero-visual:has(.os-emblem.is-open) .visual-ring::before { border-color: rgba(74, 222, 128, .28); }
-        .visual-caption { position: absolute; z-index: 3; right: 50%; bottom: 81px; width: 100%; color: #b6c5d2; font-size: 11px; font-weight: 650; letter-spacing: .25em; text-align: center; transform: translateX(50%); }
-        .visual-caption strong { display: block; margin-top: 5px; color: var(--text); font-size: 20px; letter-spacing: .06em; }
-        .visual-caption > span { display: block; transition: opacity .25s ease, transform .25s ease; }
-        .emblem-status { position: absolute; right: 0; left: 0; opacity: 0; transform: translateY(6px); color: var(--green); font: 10px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; }
-        .hero-visual:has(.os-emblem:hover) .caption-default,
-        .hero-visual:has(.os-emblem:focus-visible) .caption-default,
-        .hero-visual:has(.os-emblem.is-open) .caption-default { opacity: 0; transform: translateY(-4px); }
-        .hero-visual:has(.os-emblem:hover) .emblem-status,
-        .hero-visual:has(.os-emblem:focus-visible) .emblem-status,
-        .hero-visual:has(.os-emblem.is-open) .emblem-status { opacity: 1; transform: translateY(0); }
-        .hero-badge { position: absolute; z-index: 4; }
-        .hero-badge-top { top: 56px; right: -2px; }
-        .hero-badge-bottom { bottom: 48px; left: 2px; }
-        .float-card {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            padding: 12px 15px;
-            border: 1px solid rgba(219, 237, 247, .13);
-            border-radius: 12px;
-            background: rgba(14, 21, 30, .84);
-            color: var(--text);
-            box-shadow: 0 14px 40px rgba(0, 0, 0, .32);
-            backdrop-filter: blur(14px);
-            cursor: pointer;
-            font: inherit;
-            text-align: left;
-            transition: transform .3s cubic-bezier(.2, .8, .2, 1), border-color .3s ease, box-shadow .3s ease, background .3s ease;
-        }
-        .float-card:hover, .float-card:focus-visible, .hero-badge.is-open .float-card {
-            border-color: rgba(74, 222, 128, .5);
-            background: rgba(14, 24, 28, .96);
-            box-shadow: 0 16px 42px rgba(0, 0, 0, .4), 0 0 24px rgba(74, 222, 128, .15);
-            transform: scale(1.06) translateY(-3px);
-        }
-        .float-icon { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 9px; background: rgba(74, 222, 128, .11); color: var(--green); font-size: 14px; }
-        .float-copy { color: #8290a1; font-size: 10px; line-height: 1.35; }
-        .float-copy strong { display: block; color: var(--text); font-size: 12px; font-weight: 650; }
-        .hero-popover {
-            position: absolute;
-            z-index: 8;
-            top: calc(100% + 12px);
-            right: 0;
-            width: min(292px, calc(100vw - 48px));
-            padding: 17px;
-            border: 1px solid rgba(74, 222, 128, .3);
-            border-radius: 13px;
-            background: rgba(10, 16, 23, .97);
-            box-shadow: 0 22px 60px rgba(0, 0, 0, .55), 0 0 28px rgba(74, 222, 128, .09);
-            opacity: 0;
-            pointer-events: none;
-            transform: translateY(8px) scale(.98);
-            transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
-            visibility: hidden;
-        }
-        .hero-badge-bottom .hero-popover { top: auto; right: auto; bottom: calc(100% + 12px); left: 0; }
-        .hero-badge.is-hover .hero-popover, .hero-badge.is-focus .hero-popover, .hero-badge.is-open .hero-popover {
-            opacity: 1;
-            pointer-events: auto;
-            transform: translateY(0) scale(1);
-            visibility: visible;
-        }
-        .hero-popover h2 { margin: 0 0 11px; font-size: 14px; letter-spacing: -.02em; }
-        .hero-popover dl { display: grid; grid-template-columns: 1fr auto; gap: 7px 12px; margin: 0; font-size: 11px; }
-        .hero-popover dt { color: var(--muted); }
-        .hero-popover dd { margin: 0; color: var(--text); font-weight: 600; text-align: right; }
-        .hero-popover a { display: inline-flex; margin-top: 13px; color: var(--green); font-size: 11px; font-weight: 700; text-decoration: none; }
-        .hero-popover a:hover { color: #86efac; }
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 68px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 760; letter-spacing: -.02em; }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font: 800 .74rem "JetBrains Mono", monospace;
+    }
+    .nav-links, .nav-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nav-links a { padding: 8px 10px; border-radius: 8px; color: var(--muted); font-size: .9rem; }
+    .nav-links a:hover { color: var(--text); background: color-mix(in srgb, var(--text) 5%, transparent); }
+    .theme-button {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 43px;
+      padding: 9px 15px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 650;
+      transition: transform .22s ease, opacity .22s ease, border-color .22s ease;
+    }
+    .button.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+    .button.small { min-height: 34px; padding: 6px 10px; font-size: .78rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 
-        .reveal-on-scroll { opacity: 0; transform: translateY(18px); transition: opacity .65s ease, transform .65s cubic-bezier(.2, .7, .2, 1); }
-        .reveal-on-scroll.is-visible { opacity: 1; transform: translateY(0); }
-        .gallery-card, .use-card, .story-point, .download-card, .requirements-card, .install-step {
-            transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
-        }
-        .gallery-card:hover, .gallery-card:focus-within, .use-card:hover, .use-card:focus-within,
-        .story-point:hover, .download-card:hover, .requirements-card:hover, .install-step:hover {
-            border-color: rgba(74, 222, 128, .28);
-            box-shadow: 0 16px 38px rgba(0, 0, 0, .24), 0 0 22px rgba(74, 222, 128, .06);
-            transform: translateY(-3px);
-        }
-        .copy-button { transition: transform .18s ease, border-color .18s ease, color .18s ease, background .18s ease; }
-        .copy-button:hover:not(:disabled), .copy-button:focus-visible:not(:disabled) { background: rgba(16, 185, 129, .1); transform: translateY(-1px); }
-        .copy-button:active:not(:disabled) { transform: scale(.98); }
+    .eyebrow { margin: 0 0 9px; color: var(--accent); font: 750 .72rem "JetBrains Mono", monospace; letter-spacing: .09em; text-transform: uppercase; }
+    h1, h2, h3 { line-height: 1.12; letter-spacing: -.035em; }
+    h2 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.35rem); }
+    h3 { margin: 0; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 22px; }
+    .section-copy { max-width: 60ch; margin: 0; color: var(--muted); }
 
-        .facts { border-block: 1px solid var(--line); background: rgba(16, 21, 30, .68); }
-        .fact-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
-        .fact { min-height: 104px; display: flex; flex-direction: column; justify-content: center; padding: 18px 30px; border-right: 1px solid var(--line); }
-        .fact:first-child { padding-left: 0; }
-        .fact:last-child { border-right: 0; }
-        .fact-label { color: #77869a; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-        .fact-value { margin-top: 4px; font-size: 17px; font-weight: 650; letter-spacing: -.02em; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr);
+      gap: clamp(28px, 5vw, 64px);
+      align-items: center;
+      min-height: 470px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 6px 28px 6px 28px;
+      background: var(--surface-image);
+      box-shadow: var(--shadow);
+    }
+    .hero-copy { padding: clamp(32px, 5vw, 64px); }
+    .hero h1 { max-width: 11ch; margin: 0; font-size: clamp(3rem, 8vw, 5.7rem); letter-spacing: -.065em; line-height: .94; }
+    .hero h1 span { display: block; margin-top: 14px; color: var(--accent); font-size: .42em; letter-spacing: .03em; }
+    .hero p:not(.eyebrow) { max-width: 58ch; margin: 23px 0 0; color: var(--muted); font-size: 1.03rem; }
+    .hero-visual {
+      align-self: stretch;
+      display: grid;
+      place-items: center;
+      padding: 34px;
+      background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 18%, var(--surface-image)), var(--surface-image));
+    }
+    .stack { width: min(100%, 400px); transform: rotate(-3deg); }
+    .stack-layer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-top: -1px;
+      padding: 19px 20px;
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(8px);
+    }
+    .stack-layer:first-child { border-radius: 16px 16px 0 0; }
+    .stack-layer:last-child { border-radius: 0 0 16px 16px; background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+    .stack-layer span { color: var(--muted); font: .67rem "JetBrains Mono", monospace; }
+    .stack-layer b { font-size: .86rem; }
 
-        .section { padding: 104px 0; }
-        .section-heading { max-width: 650px; margin-bottom: 42px; }
-        .section-heading h2 { margin: 14px 0 12px; font-size: clamp(32px, 4vw, 48px); line-height: 1.1; letter-spacing: -.055em; }
-        .section-heading p { margin: 0; color: var(--muted); font-size: 16px; }
-        .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-        .feature {
-            min-height: 228px;
-            padding: 26px;
-            border: 1px solid var(--line);
-            border-radius: 14px;
-            background: linear-gradient(150deg, rgba(21, 28, 39, .82), rgba(16, 21, 30, .58));
-            transition: transform .25s ease, border-color .25s ease, background .25s ease;
-        }
-        .feature:hover, .feature:focus-within { transform: translateY(-5px); border-color: rgba(74, 222, 128, .38); background: linear-gradient(150deg, rgba(26, 42, 48, .9), rgba(16, 21, 30, .7)); box-shadow: 0 16px 38px rgba(0, 0, 0, .2), 0 0 22px rgba(74, 222, 128, .07); }
-        .feature-icon { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid rgba(74, 222, 128, .22); border-radius: 12px; background: linear-gradient(145deg, rgba(74, 222, 128, .11), rgba(121, 184, 255, .05)); color: var(--green); font-size: 19px; }
-        .feature h3 { margin: 23px 0 8px; font-size: 18px; letter-spacing: -.025em; }
-        .feature p { margin: 0; color: var(--muted); font-size: 14px; }
-        .feature-grid .feature { min-height: 235px; }
+    .version-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+    .version-card { padding: 20px; border-left: 1px solid var(--line); }
+    .version-card:first-child { border-left: 0; }
+    .version-card span { color: var(--muted); font: .68rem "JetBrains Mono", monospace; text-transform: uppercase; }
+    .version-card strong { display: block; margin-top: 6px; font-size: 1rem; }
+    .version-card small { display: block; margin-top: 7px; color: var(--muted); font-size: .8rem; }
 
-        .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-        .gallery-card { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(150deg, rgba(21, 28, 39, .9), rgba(13, 18, 26, .9)); }
-        .window-bar { height: 38px; display: flex; align-items: center; gap: 6px; padding: 0 13px; border-bottom: 1px solid var(--line); background: rgba(8, 12, 18, .7); }
-        .window-dot { width: 8px; height: 8px; border-radius: 50%; background: #394453; }
-        .window-dot:first-child { background: #fb7185; }
-        .window-dot:nth-child(2) { background: #fbbf24; }
-        .window-dot:nth-child(3) { background: var(--green); }
-        .window-title { margin-left: auto; color: #78889a; font: 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
-        .screen-placeholder { position: relative; min-height: 205px; display: grid; overflow: hidden; place-items: center; background-color: #0a1018; background-image: linear-gradient(rgba(141, 171, 192, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(141, 171, 192, .035) 1px, transparent 1px); background-size: 24px 24px; }
-        .screen-placeholder > img { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s ease; }
-        .screen-placeholder > img.loaded { opacity: 1; }
-        .screen-caption { padding: 17px 18px 19px; }
-        .screen-caption span { color: var(--green); font: 10px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .1em; text-transform: uppercase; }
-        .screen-caption h3 { margin: 5px 0 4px; font-size: 15px; }
-        .screen-caption p { margin: 0; color: var(--muted); font-size: 12px; }
-        .boot-mock { width: 78%; padding: 21px 14px; border: 1px solid rgba(74, 222, 128, .18); border-radius: 9px; background: rgba(7, 11, 17, .92); box-shadow: 0 0 50px rgba(16, 185, 129, .1); text-align: center; }
-        .boot-mark { color: var(--green); font: 700 22px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .16em; }
-        .boot-sub { margin-top: 6px; color: #9aa8b8; font: 9px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; }
-        .boot-progress { width: 70%; height: 3px; margin: 18px auto 0; overflow: hidden; border-radius: 3px; background: #202a35; }
-        .boot-progress::after { display: block; width: 62%; height: 100%; background: linear-gradient(90deg, var(--green-deep), var(--green)); content: ""; }
-        .desktop-mock { position: absolute; inset: 18px 19px; overflow: hidden; border: 1px solid rgba(255,255,255,.1); border-radius: 7px; background: radial-gradient(ellipse at 63% 45%, rgba(16,185,129,.38), transparent 30%), radial-gradient(ellipse at 55% 60%, rgba(39,80,125,.52), transparent 50%), #111827; }
-        .desktop-panel { position: absolute; inset: 0 0 auto; height: 18px; background: rgba(8,12,18,.82); }
-        .desktop-dock { position: absolute; right: 0; bottom: 8px; left: 0; width: 126px; height: 21px; margin: auto; border: 1px solid rgba(255,255,255,.1); border-radius: 6px; background: rgba(10,15,22,.86); }
-        .desktop-dock::after { display: block; width: 80px; height: 7px; margin: 6px auto; border-radius: 3px; background: repeating-linear-gradient(90deg, #4ade80 0 7px, transparent 7px 14px, #64748b 14px 21px, transparent 21px 28px); content: ""; }
-        .installer-mock { width: 78%; overflow: hidden; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; background: #151d29; box-shadow: 0 15px 40px rgba(0,0,0,.4); }
-        .installer-top { padding: 7px 10px; border-bottom: 1px solid var(--line); color: #dbe5ed; font-size: 8px; }
-        .installer-body { display: grid; grid-template-columns: 35% 1fr; min-height: 100px; }
-        .installer-steps { padding: 10px 7px; border-right: 1px solid var(--line); color: #8695a6; font-size: 7px; line-height: 2.2; }
-        .installer-main { padding: 12px; }
-        .installer-main i { display: block; width: 78%; height: 6px; margin: 8px 0; border-radius: 4px; background: #2b3948; }
-        .installer-main i:first-child { width: 52%; background: rgba(74, 222, 128, .72); }
-        .installer-next { width: 36px; height: 12px; margin: 12px 0 0 auto; border-radius: 4px; background: var(--green-deep); }
+    .cards-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .cards-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .card {
+      min-width: 0;
+      padding: 23px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .card p { margin: 8px 0 0; color: var(--muted); font-size: .9rem; }
+    .card .label { display: block; margin-bottom: 24px; color: var(--accent); font: 700 .68rem "JetBrains Mono", monospace; letter-spacing: .07em; }
+    .status {
+      display: inline-flex;
+      min-height: 28px;
+      align-items: center;
+      padding: 4px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font: 700 .68rem "JetBrains Mono", monospace;
+    }
+    .status.stable { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 38%, var(--line)); }
+    .status.dev { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 38%, var(--line)); }
 
-        .download-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(270px, .8fr); gap: 18px; align-items: stretch; }
-        .download-card, .requirements-card { border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(145deg, rgba(19, 28, 38, .95), rgba(12, 17, 25, .94)); }
-        .download-card { padding: 30px; box-shadow: 0 24px 70px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.04); }
-        .download-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
-        .download-head h3 { margin: 12px 0 5px; font-size: clamp(20px, 3vw, 27px); letter-spacing: -.04em; overflow-wrap: anywhere; }
-        .download-head p { margin: 0; color: var(--muted); font-size: 13px; }
-        .iso-icon { width: 48px; height: 48px; flex: 0 0 auto; display: grid; place-items: center; border: 1px solid rgba(74, 222, 128, .24); border-radius: 13px; background: rgba(16, 185, 129, .1); color: var(--green); font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
-        .download-specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin: 24px 0; }
-        .download-spec { padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: rgba(7, 11, 17, .45); }
-        .download-spec span { display: block; color: #8290a1; font-size: 10px; }
-        .download-spec strong { display: block; margin-top: 4px; font-size: 12px; }
-        .download-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-        .button-download { min-height: 48px; border-color: var(--green); background: linear-gradient(100deg, #4ade80, #10b981); color: #06120b; box-shadow: 0 8px 24px rgba(16, 185, 129, .18); }
-        .button-download:hover { background: linear-gradient(100deg, #86efac, #34d399); }
-        .download-note { margin: 14px 0 0; color: #8290a1; font-size: 11px; }
-        .checksum { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; margin-top: 22px; padding-top: 19px; border-top: 1px solid var(--line); }
-        .checksum-label { display: block; margin-bottom: 6px; color: #8290a1; font-size: 10px; font-weight: 700; letter-spacing: .1em; }
-        .checksum code { display: block; overflow-wrap: anywhere; color: #b7c5d2; font-size: 11px; }
-        .checksum .checksum-value { color: #4ade80; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-        .checksum-pending { color: #fbbf24 !important; }
-        .copy-button { min-height: 36px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; background: rgba(18, 26, 36, .9); color: var(--text); font: inherit; font-size: 11px; cursor: pointer; }
-        .copy-button:hover:not(:disabled) { border-color: rgba(74, 222, 128, .5); color: var(--green); }
-        .copy-button:disabled { cursor: not-allowed; opacity: .46; }
-        .requirements-card { padding: 25px; }
-        .requirements-card h3 { margin: 0 0 19px; font-size: 17px; }
-        .requirement { padding: 16px 0; border-top: 1px solid var(--line); }
-        .requirement:first-of-type { border-top: 0; padding-top: 0; }
-        .requirement span { display: block; margin-bottom: 8px; color: var(--green); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-        .requirement ul { display: grid; gap: 6px; margin: 0; padding: 0; color: var(--muted); font-size: 12px; list-style: none; }
-        .requirement li::before { margin-right: 8px; color: #64748b; content: "—"; }
+    .relation { display: grid; grid-template-columns: 1fr auto 1fr; gap: 22px; align-items: center; }
+    .relation-arrow { color: var(--accent); font: 800 1.4rem "JetBrains Mono", monospace; }
+    .command-box { overflow-x: auto; margin: 0; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #0a1711; color: #d7fbe5; }
+    .command-box code { white-space: pre; font-size: .82rem; line-height: 1.75; }
 
-        .install-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-        .install-step { padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(145deg, rgba(19, 27, 38, .9), rgba(12, 17, 25, .9)); }
-        .step-number { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid rgba(74, 222, 128, .24); border-radius: 10px; background: rgba(16, 185, 129, .08); color: var(--green); font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
-        .install-step h3 { margin: 17px 0 7px; font-size: 16px; }
-        .install-step p { margin: 0; color: var(--muted); font-size: 13px; }
-        .code-block { margin-top: 15px; overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: #080c12; }
-        .code-block pre { margin: 0; padding: 13px; overflow-x: auto; color: #c8d6e2; font: 11px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
-        .code-block .copy-button { width: 100%; border: 0; border-top: 1px solid var(--line); border-radius: 0; text-align: left; }
-        .install-warning { margin: 14px 0 0; color: #fbbf24; font-size: 11px; }
-        .vm-details { margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; background: rgba(16, 21, 30, .65); }
-        .vm-details summary { padding: 16px 19px; color: var(--text); font-size: 14px; font-weight: 650; cursor: pointer; }
-        .vm-content { padding: 0 19px 18px; }
-        .vm-content p { margin: 0; color: var(--muted); font-size: 13px; }
+    .requirements { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); gap: 14px; }
+    .spec-list { padding: 6px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .spec-row { display: grid; grid-template-columns: 120px 1fr; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+    .spec-row:last-child { border-bottom: 0; }
+    .spec-row b { color: var(--accent); font: 700 .72rem "JetBrains Mono", monospace; }
+    .spec-row span { color: var(--muted); font-size: .9rem; }
+    .honesty-note { padding: 22px; border: 1px solid color-mix(in srgb, var(--amber) 34%, var(--line)); border-radius: var(--radius); background: var(--surface); }
+    .honesty-note h3 { color: var(--amber); }
+    .honesty-note p { color: var(--muted); }
 
-        .section-kicker { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; color: #78889a; font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase; }
-        .section-kicker::after { width: 52px; height: 1px; background: rgba(74, 222, 128, .35); content: ""; }
-        .story-panel { display: grid; grid-template-columns: .9fr 1.1fr; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(135deg, rgba(20, 29, 39, .9), rgba(13, 18, 26, .9)); }
-        .story-copy { padding: 38px; }
-        .story-copy h3 { margin: 14px 0; font-size: 28px; line-height: 1.2; letter-spacing: -.045em; }
-        .story-copy p { margin: 0; color: var(--muted); }
-        .story-points { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 26px; border-left: 1px solid var(--line); background: rgba(5, 9, 14, .26); }
-        .story-point { padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: rgba(17, 24, 34, .7); }
-        .story-point span { display: block; margin-bottom: 9px; color: var(--green); font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
-        .story-point strong { display: block; font-size: 14px; }
-        .story-point p { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
-        .use-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-        .use-card { position: relative; min-height: 232px; overflow: hidden; padding: 25px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(145deg, #121a24, #0d1219); }
-        .use-card::after { position: absolute; right: -44px; bottom: -82px; width: 180px; height: 180px; border: 1px solid rgba(74, 222, 128, .11); border-radius: 50%; box-shadow: 0 0 0 20px rgba(74, 222, 128, .025), 0 0 0 42px rgba(121, 184, 255, .025); content: ""; }
-        .use-index { color: var(--green); font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
-        .use-card h3 { margin: 24px 0 8px; font-size: 19px; letter-spacing: -.03em; }
-        .use-card p { position: relative; z-index: 1; max-width: 290px; margin: 0; color: var(--muted); font-size: 14px; }
-        .release-panel { display: grid; grid-template-columns: .82fr 1.18fr; gap: 42px; align-items: center; padding: 40px; border: 1px solid rgba(74, 222, 128, .18); border-radius: 18px; background: radial-gradient(ellipse at 8% 50%, rgba(74, 222, 128, .1), transparent 38%), #0f151e; }
-        .release-panel h2 { margin: 12px 0 10px; font-size: clamp(32px, 4vw, 46px); line-height: 1.06; letter-spacing: -.06em; }
-        .release-panel p { margin: 0; color: var(--muted); }
-        .release-label { display: inline-flex; padding: 6px 9px; border: 1px solid rgba(74, 222, 128, .24); border-radius: 6px; background: rgba(74, 222, 128, .07); color: var(--green); font-size: 10px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
-        .release-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .release-fact { padding: 17px; border: 1px solid var(--line); border-radius: 11px; background: rgba(7, 11, 17, .45); }
-        .release-fact span { display: block; color: #78889a; font-size: 11px; }
-        .release-fact strong { display: block; margin-top: 5px; font-size: 14px; }
-        .faq-list { display: grid; gap: 10px; }
-        .faq-list details { border: 1px solid var(--line); border-radius: 12px; background: rgba(16, 21, 30, .65); }
-        .faq-list summary { position: relative; padding: 18px 52px 18px 20px; cursor: pointer; font-size: 15px; font-weight: 650; list-style: none; }
-        .faq-list summary::-webkit-details-marker { display: none; }
-        .faq-list summary::after { position: absolute; top: 50%; right: 20px; color: var(--green); content: "+"; font-size: 20px; font-weight: 400; transform: translateY(-50%); }
-        .faq-list details[open] summary::after { content: "−"; }
-        .faq-answer { max-width: 820px; padding: 0 20px 19px; color: var(--muted); font-size: 14px; }
-        .faq-answer p { margin: 0; }
+    .timeline { display: grid; gap: 12px; }
+    .timeline-item { display: grid; grid-template-columns: 110px 1fr; gap: 20px; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .timeline-item time { color: var(--accent); font: 700 .72rem "JetBrains Mono", monospace; }
+    .timeline-item h3 { font-size: 1rem; }
+    .timeline-item p { margin: 6px 0 0; color: var(--muted); }
 
-        .base-panel { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(130deg, #121a22, #0d121a); box-shadow: 0 24px 80px rgba(0, 0, 0, .2); }
-        .base-copy { padding: 44px; }
-        .base-copy h2 { margin: 14px 0; font-size: clamp(30px, 4vw, 44px); line-height: 1.08; letter-spacing: -.055em; }
-        .base-copy p { margin: 0; color: var(--muted); }
-        .base-tag { display: inline-flex; margin-top: 24px; padding: 7px 10px; border: 1px solid rgba(121, 184, 255, .22); border-radius: 7px; color: var(--blue); font-size: 12px; font-weight: 650; }
-        .base-visual { position: relative; min-height: 290px; display: grid; place-items: center; overflow: hidden; border-left: 1px solid var(--line); background-image: linear-gradient(rgba(141, 171, 192, .04) 1px, transparent 1px), linear-gradient(90deg, rgba(141, 171, 192, .04) 1px, transparent 1px), radial-gradient(circle at center, rgba(53, 117, 153, .22), transparent 60%); background-size: 32px 32px, 32px 32px, auto; background-color: #0c1118; }
-        .base-visual::before, .base-visual::after { position: absolute; width: 230px; height: 230px; border: 1px solid rgba(121, 184, 255, .18); border-radius: 50%; content: ""; }
-        .base-visual::after { width: 310px; height: 310px; border-color: rgba(74, 222, 128, .1); }
-        .debian-mark { position: relative; z-index: 1; display: grid; width: 104px; height: 104px; place-items: center; border: 1px solid rgba(121, 184, 255, .34); border-radius: 32px; background: linear-gradient(145deg, #142433, #101a26); color: var(--blue); font-size: 48px; font-weight: 300; box-shadow: 0 0 80px rgba(121, 184, 255, .15), inset 0 1px rgba(255, 255, 255, .08); }
+    .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .gallery figure { margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .gallery img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--surface-image); }
+    .gallery figcaption { padding: 12px 14px; color: var(--muted); font-size: .8rem; }
 
-        .cta { padding: 0 0 104px; }
-        .cta-panel { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 36px 40px; border: 1px solid rgba(74, 222, 128, .24); border-radius: 16px; background: radial-gradient(ellipse at 0% 50%, rgba(74, 222, 128, .11), transparent 45%), linear-gradient(110deg, rgba(74, 222, 128, .07), rgba(121, 184, 255, .045)); box-shadow: inset 0 1px rgba(255, 255, 255, .04); }
-        .cta-panel h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -.04em; }
-        .cta-panel p { margin: 0; color: var(--muted); font-size: 14px; }
-        footer { padding: 24px 0 34px; border-top: 1px solid var(--line); color: #8290a1; font-size: 13px; }
-        .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-        .footer-links { display: flex; flex-wrap: wrap; gap: 22px; }
-        .footer-links a { text-decoration: none; }
-        .footer-links a:hover { color: var(--text); }
+    .manifest-status { padding: 17px 19px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .manifest-status strong { display: block; }
+    .manifest-status p { margin: 6px 0 0; color: var(--muted); }
+    .faq { display: grid; gap: 10px; }
+    .faq details { padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .faq summary { cursor: pointer; font-weight: 650; }
+    .faq p { margin: 11px 0 0; color: var(--muted); }
 
-        @media (max-width: 820px) {
-            .nav { flex-wrap: wrap; padding-block: 10px; }
-            .nav-links { width: 100%; justify-content: space-between; gap: 12px; font-size: 12px; }
-            .hero { padding: 82px 0 70px; }
-            .hero-inner { grid-template-columns: 1fr; gap: 20px; }
-            .hero-visual { min-height: 390px; }
-            .hero-badge-top { right: 8%; }
-            .hero-badge-bottom { left: 8%; }
-            .feature-grid { grid-template-columns: 1fr 1fr; }
-            .gallery-grid { grid-template-columns: 1fr 1fr; }
-            .gallery-card:last-child { grid-column: 1 / -1; }
-            .download-layout { grid-template-columns: 1fr; }
-            .download-specs { grid-template-columns: repeat(2, 1fr); }
-            .install-grid { grid-template-columns: 1fr; }
-            .install-step { display: grid; grid-template-columns: 40px 1fr; column-gap: 12px; }
-            .install-step .step-number { grid-row: span 3; }
-            .install-step h3 { margin: 0 0 5px; }
-            .install-step p, .install-step .code-block, .install-step .install-warning { grid-column: 2; }
-            .story-panel, .release-panel { grid-template-columns: 1fr; }
-            .story-points { border-top: 1px solid var(--line); border-left: 0; }
-            .use-grid { grid-template-columns: 1fr 1fr; }
-            .base-copy { padding: 34px; }
-        }
-        @media (max-width: 580px) {
-            .wrap { width: min(var(--max), calc(100% - 36px)); }
-            .nav { min-height: 66px; }
-            .nav-links { display: grid; grid-template-columns: repeat(3, 1fr); justify-items: center; gap: 8px 4px; padding: 6px 0 2px; font-size: 11px; }
-            .nav-links .nav-cta { padding: 2px 6px; border: 0; }
-            .hero { padding: 68px 0 56px; }
-            .hero-copy { font-size: 16px; }
-            .hero-visual { min-height: 340px; margin-top: 4px; }
-            .visual-ring { transform: scale(.78) rotateX(66deg) rotate(-24deg); }
-            .os-emblem { width: 166px; height: 166px; border-radius: 42px; }
-            .os-emblem::before { border-radius: 32px; }
-            .os-emblem svg { width: 82px; height: 82px; }
-            .visual-caption { bottom: 62px; font-size: 9px; }
-            .visual-caption strong { font-size: 17px; }
-            .float-card { padding: 9px 11px; }
-            .hero-badge-top { top: 32px; right: 0; }
-            .hero-badge-bottom { bottom: 28px; left: 0; }
-            .hero-popover { width: min(282px, calc(100vw - 42px)); padding: 14px; }
-            .hero-badge-top .hero-popover { right: 0; left: auto; }
-            .fact-grid { grid-template-columns: 1fr; padding-block: 8px; }
-            .fact, .fact:first-child { min-height: 72px; padding: 12px 0; border-right: 0; border-bottom: 1px solid var(--line); }
-            .fact:last-child { border-bottom: 0; }
-            .fact-value { font-size: 15px; }
-            .section { padding: 76px 0; }
-            .feature-grid { grid-template-columns: 1fr; }
-            .feature { min-height: 0; }
-            .gallery-grid { grid-template-columns: 1fr; }
-            .gallery-card:last-child { grid-column: auto; }
-            .download-card, .requirements-card { padding: 22px; }
-            .download-specs { grid-template-columns: 1fr 1fr; }
-            .download-actions .button { width: 100%; }
-            .checksum { grid-template-columns: 1fr; }
-            .checksum .copy-button { width: 100%; }
-            .install-step { padding: 18px; }
-            .install-step .code-block pre { font-size: 10px; }
-            .story-copy { padding: 27px; }
-            .story-copy h3 { font-size: 24px; }
-            .story-points { grid-template-columns: 1fr; padding: 18px; }
-            .use-grid { grid-template-columns: 1fr; }
-            .use-card { min-height: 190px; }
-            .release-panel { padding: 27px; gap: 26px; }
-            .release-facts { grid-template-columns: 1fr; }
-            .faq-list summary { padding-left: 16px; }
-            .faq-answer { padding-inline: 16px; }
-            .base-panel { grid-template-columns: 1fr; }
-            .base-copy { padding: 28px; }
-            .base-visual { min-height: 220px; border-top: 1px solid var(--line); border-left: 0; }
-            .cta { padding-bottom: 76px; }
-            .cta-panel { align-items: flex-start; flex-direction: column; padding: 28px; }
-            .footer-inner { align-items: flex-start; flex-direction: column; }
-        }
-        html { scroll-behavior: smooth; }
-        #scroll-progress {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 0%;
-            height: 3px;
-            background: linear-gradient(90deg, #4ade80, #38bdf8);
-            z-index: 9999;
-            transition: width 0.08s linear;
-            pointer-events: none;
-        }
-        .status-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 12px;
-            border-radius: 999px;
-            background: rgba(74, 222, 128, 0.1);
-            border: 1px solid rgba(74, 222, 128, 0.28);
-            color: #4ade80;
-            font-size: 13px;
-            font-weight: 600;
-            letter-spacing: 0.02em;
-            margin-bottom: 16px;
-        }
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #4ade80;
-            box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
-            animation: pulse-dot 2s infinite;
-        }
-        @keyframes pulse-dot {
-            0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
-            70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
-        }
-        .hero-terminal {
-            margin-top: 22px;
-            background: #090d16;
-            border: 1px solid rgba(56, 189, 248, 0.22);
-            border-radius: 14px;
-            overflow: hidden;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-            animation: float-terminal 6s ease-in-out infinite;
-            text-align: left;
-            max-width: 460px;
-            width: 100%;
-        }
-        @keyframes float-terminal {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-6px); }
-        }
-        .hero-terminal-bar {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 10px 14px;
-            background: #131c2e;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-            font-size: 12px;
-            color: #94a3b8;
-        }
-        .hero-terminal-body {
-            padding: 14px 16px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 13px;
-            line-height: 1.6;
-            color: #e2e8f0;
-            min-height: 112px;
-        }
-        .term-prompt { color: #4ade80; font-weight: 600; }
-        .term-cursor {
-            display: inline-block;
-            width: 8px;
-            height: 14px;
-            background: #38bdf8;
-            vertical-align: middle;
-            animation: blink-cursor 1s step-end infinite;
-        }
-        @keyframes blink-cursor { 50% { opacity: 0; } }
-        .spotlight-card {
-            position: relative;
-            overflow: hidden;
-            --mouse-x: 50%;
-            --mouse-y: 50%;
-        }
-        .spotlight-card::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(360px circle at var(--mouse-x) var(--mouse-y), rgba(74, 222, 128, 0.12), rgba(56, 189, 248, 0.06) 40%, transparent 70%);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            pointer-events: none;
-            z-index: 0;
-        }
-        .spotlight-card:hover::before { opacity: 1; }
-        .spotlight-card > * { position: relative; z-index: 1; }
-        .ecosystem-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 20px;
-            margin-top: 28px;
-        }
-        .eco-card {
-            background: #131c2e;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            padding: 26px;
-        }
-        .eco-card h3 { margin: 0 0 10px; font-size: 20px; color: #f8fafc; }
-        .eco-card p { margin: 0 0 14px; color: #94a3b8; line-height: 1.6; }
-        .eco-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-        .eco-tag {
-            font-size: 12px;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: rgba(56, 189, 248, 0.1);
-            border: 1px solid rgba(56, 189, 248, 0.25);
-            color: #38bdf8;
-        }
-        .hw-req-card {
-            margin-top: 22px;
-            background: #131c2e;
-            border: 1px solid rgba(74, 222, 128, 0.2);
-            border-radius: 14px;
-            padding: 20px 24px;
-        }
-        .hw-req-card h4 { margin: 0 0 12px; font-size: 15px; color: #4ade80; text-transform: uppercase; letter-spacing: 0.05em; }
-        .hw-req-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 14px;
-        }
-        .hw-req-item strong { display: block; color: #f8fafc; font-size: 15px; }
-        .hw-req-item span { color: #94a3b8; font-size: 13px; }
-        .timeline {
-            position: relative;
-            margin-top: 32px;
-            padding-left: 28px;
-            border-left: 2px solid rgba(56, 189, 248, 0.25);
-            display: grid;
-            gap: 22px;
-        }
-        .timeline-item {
-            position: relative;
-            background: #131c2e;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            padding: 24px;
-        }
-        .timeline-item::after {
-            content: "";
-            position: absolute;
-            left: -35px;
-            top: 28px;
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #4ade80;
-            border: 3px solid #090d16;
-            box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.35);
-        }
-        .timeline-badge {
-            display: inline-block;
-            font-size: 12px;
-            font-weight: 600;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: rgba(74, 222, 128, 0.12);
-            color: #4ade80;
-            margin-bottom: 10px;
-        }
-        .timeline-item h3 { margin: 0 0 8px; font-size: 20px; color: #f8fafc; }
-        .timeline-item p { margin: 0; color: #94a3b8; line-height: 1.6; }
-        .changelog-extra { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); color: #cbd5e1; font-size: 14px; }
-        .changelog-extra.open { display: block; }
-        .updates-actions { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; }
-        .fade-up {
-            opacity: 0;
-            transform: translateY(20px);
-            transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .fade-up.is-visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-        @media (max-width: 760px) {
-            .ecosystem-grid, .hw-req-grid { grid-template-columns: 1fr; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
-            .reveal-on-scroll, .fade-up { opacity: 1; transform: none; }
-        }
-        body { background: var(--bg); color: var(--text); }
-        .header { background: rgba(255, 255, 255, .9); box-shadow: 0 8px 28px rgba(34, 49, 83, .06); }
-        .hero { background-color: #eef2ff; background-image: linear-gradient(rgba(67, 87, 160, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(67, 87, 160, .045) 1px, transparent 1px); mask-image: none; }
-        .hero::before { border-color: rgba(82, 104, 216, .12); background: radial-gradient(circle, rgba(117, 136, 232, .13), transparent 66%); box-shadow: 0 0 0 48px rgba(82, 104, 216, .025), 0 0 0 108px rgba(117, 136, 232, .025); }
-        h1 span { background-image: linear-gradient(100deg, #4359c5 8%, #7183df 52%, #8a67c7 100%); }
-        .facts { background: #fff; }
-        .feature, .gallery-card, .download-card, .requirements-card, .install-step, .story-panel, .story-point, .use-card, .eco-card, .hw-req-card, .faq-list details, .vm-details {
-            border-color: var(--line);
-            background: #fff;
-            box-shadow: 0 12px 32px rgba(34, 49, 83, .055);
-        }
-        .feature:hover, .feature:focus-within, .gallery-card:hover, .gallery-card:focus-within, .use-card:hover, .use-card:focus-within, .story-point:hover, .download-card:hover, .requirements-card:hover, .install-step:hover {
-            border-color: rgba(82, 104, 216, .32);
-            background: #fff;
-            box-shadow: 0 18px 36px rgba(34, 49, 83, .1);
-        }
-        .feature-icon, .step-number, .iso-icon { border-color: rgba(82, 104, 216, .2); background: #eef0ff; color: var(--green); }
-        .eco-card h3, .hw-req-card h4 { color: var(--text); }
-        .eco-card p { color: var(--muted); }
-        .eco-tag { border-color: rgba(82, 104, 216, .2); background: #eef0ff; color: #4359c5; }
-        .eco-link { display: inline-flex; margin-top: 15px; color: #4359c5; font-size: 13px; font-weight: 700; text-decoration: none; }
-        .eco-link:hover { text-decoration: underline; }
-        .download-spec, .release-fact { border-color: var(--line); background: #f6f8fc; }
-        .download-card, .requirements-card { background: #fff; }
-        .download-note, .checksum-label, .checksum code, .release-fact span, .section-kicker { color: var(--muted); }
-        .checksum .checksum-value { color: #4359c5; }
-        .copy-button { border-color: var(--line); background: #f1f3fb; color: var(--text); }
-        .copy-button:hover:not(:disabled) { border-color: var(--green); color: var(--green); }
-        .install-step, .story-panel, .story-point, .use-card, .base-panel { background: #fff; }
-        .story-points { background: #f7f8fc; }
-        .release-panel { border-color: var(--line); background: linear-gradient(120deg, #eef1ff, #fff 72%); box-shadow: 0 18px 48px rgba(34, 49, 83, .08); }
-        .cta-panel { border-color: rgba(82, 104, 216, .22); background: linear-gradient(110deg, #eef1ff, #f8f6ff); box-shadow: 0 14px 36px rgba(34, 49, 83, .06); }
-        .timeline-item { border-color: var(--line); background: #fff; box-shadow: 0 12px 32px rgba(34, 49, 83, .055); }
-        .timeline-item h3 { color: var(--text); }
-        .timeline-item p, .changelog-extra { color: var(--muted); }
-        .timeline-item::after { border-color: var(--bg); background: var(--green); }
-        .timeline-badge { background: #eef0ff; color: #4359c5; }
-        .changelog-extra { border-color: var(--line); }
-        .base-panel { box-shadow: 0 18px 48px rgba(34, 49, 83, .08); }
-        .base-visual { background-color: #eef2fc; }
-        .base-visual::before, .base-visual::after { border-color: rgba(82, 104, 216, .18); }
-        .debian-mark { border-color: rgba(82, 104, 216, .25); background: linear-gradient(145deg, #fff, #edf0fc); }
-        .status-badge { border-color: rgba(82, 104, 216, .2); background: #eef0ff; color: #4359c5; }
-        .status-dot { background: var(--green); box-shadow: none; animation: none; }
-        .float-card, .float-card:hover, .float-card:focus-visible, .hero-badge.is-open .float-card {
-            border-color: var(--line);
-            background: rgba(255, 255, 255, .96);
-            color: var(--text);
-            box-shadow: 0 12px 30px rgba(34, 49, 83, .12);
-        }
-        .float-card:hover, .float-card:focus-visible, .hero-badge.is-open .float-card { border-color: rgba(82, 104, 216, .35); }
-        .float-icon { background: #eef0ff; color: #4359c5; }
-        .float-copy { color: var(--muted); }
-        .hero-terminal { border-color: var(--line); box-shadow: 0 18px 42px rgba(34, 49, 83, .16); }
-        .architecture-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
-        .architecture-node { position: relative; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-        .architecture-node span { display: block; color: var(--green); font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
-        .architecture-node strong { display: block; margin-top: 7px; font-size: 15px; }
-        .architecture-node p { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
-        .manifest-status { margin-top: 22px; padding: 14px 17px; border: 1px solid var(--line); border-radius: 10px; background: #f6f8fc; color: var(--muted); font-size: 13px; }
-        .manifest-status strong { color: var(--text); }
-        .readiness-panel { display: grid; grid-template-columns: .8fr 1.2fr; gap: 24px; padding: 28px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 14px 36px rgba(34, 49, 83, .06); }
-        .readiness-form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-content: start; }
-        .readiness-form label { display: grid; gap: 7px; color: var(--muted); font-size: 12px; font-weight: 650; }
-        .readiness-form select, .readiness-form input { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); font: inherit; }
-        .readiness-result { align-self: stretch; padding: 20px; border-radius: 12px; background: #eef1ff; }
-        .readiness-result strong { display: block; color: #394fb9; font-size: 17px; }
-        .readiness-result p { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
-        .roadmap-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0 28px; }
-        .roadmap-filters button { padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--muted); cursor: pointer; font: inherit; font-size: 12px; }
-        .roadmap-filters button[aria-pressed="true"] { border-color: var(--green); background: #eef0ff; color: #394fb9; }
-        .timeline-item[hidden] { display: none; }
-        @media (max-width: 760px) {
-            .architecture-flow { grid-template-columns: repeat(2, 1fr); }
-            .readiness-panel { grid-template-columns: 1fr; }
-            .readiness-form { grid-template-columns: 1fr; }
-        }
-    </style>
+    .site-footer { border-top: 1px solid var(--line); padding: 34px 0; color: var(--muted); font-size: .9rem; }
+    .footer-grid { display: flex; justify-content: space-between; gap: 20px; align-items: center; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .footer-links a { color: var(--text); }
+
+    @media (hover: hover) and (pointer: fine) {
+      .button:hover, .card:hover { transform: translateY(-2px); opacity: .94; border-color: var(--accent); }
+      .card { transition: transform .22s ease, opacity .22s ease, border-color .22s ease; }
+    }
+    @media (max-width: 940px) {
+      .hero, .requirements, .relation { grid-template-columns: 1fr; }
+      .hero-visual { min-height: 330px; border-top: 1px solid var(--line); }
+      .relation-arrow { transform: rotate(90deg); justify-self: center; }
+      .cards-3, .version-grid, .gallery { grid-template-columns: 1fr; }
+      .version-card { border-left: 0; border-top: 1px solid var(--line); }
+      .version-card:first-child { border-top: 0; }
+      .cards-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .container { width: min(calc(100% - 28px), var(--max)); }
+      .nav { align-items: flex-start; padding: 12px 0; flex-wrap: wrap; }
+      .nav-links { width: 100%; order: 3; }
+      .nav-actions { margin-left: auto; }
+      .nav-links a { padding: 6px 8px; font-size: .82rem; }
+      .timeline-item, .spec-row { grid-template-columns: 1fr; gap: 8px; }
+    }
+    @media (max-width: 540px) {
+      main { padding-top: 24px; }
+      .hero-copy { padding: 28px 22px; }
+      .hero h1 { font-size: clamp(2.7rem, 18vw, 4.2rem); }
+      .actions .button { width: 100%; }
+      .section { padding-top: 56px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+    }
+  </style>
 </head>
 <body>
-    <div id="scroll-progress" aria-hidden="true"></div>
-    <header class="header">
-        <nav class="wrap nav" aria-label="Nawigacja główna">
-            <a class="brand" href="/" aria-label="DevLabOS — strona główna">
-                <span class="brand-mark" aria-hidden="true">D</span>
-                <span class="brand-name">DevLab<span>OS</span></span>
-            </a>
-            <div class="nav-links">
-                <a href="#features">Możliwości</a>
-                <a href="#o-systemie">Architektura</a>
-                <a href="#gallery">Demo</a>
-                <a href="#ecosystem">Narzędzia</a>
-                <a href="#updates">Roadmap</a>
-                <a href="#download">Pobierz</a>
-                <a href="#readiness">Sprzęt</a>
-                <a class="nav-cta" href="https://www.devlabstudy.ovh/kontakt">Kontakt <span aria-hidden="true">↗</span></a>
-            </div>
-        </nav>
-    </header>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="#top"><span class="brand-mark">OS</span><span>DevLabOS</span></a>
+      <nav class="nav-links" aria-label="Nawigacja DevLabOS">
+        <a href="#versions">Wersje</a>
+        <a href="#architecture">Architektura</a>
+        <a href="#requirements">Sprzęt</a>
+        <a href="#download">Pobierz</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="theme-button" id="theme-toggle" type="button" aria-label="Przełącz motyw">◐</button>
+        <a class="button small" href="https://www.devlabstudy.ovh">DevLabStudy ↗</a>
+      </div>
+    </div>
+  </header>
 
-    <main>
-        <section class="hero">
-            <div class="wrap hero-inner">
-                <div>
-                    <div class="status-badge"><span class="status-dot" aria-hidden="true"></span> Kod v1.1 · ISO 1.0 Vanguard</div>
-                    <div class="eyebrow">System operacyjny od DevLabStudy</div>
-                    <h1>Twój system.<br><span>Twoje zasady.</span></h1>
-                    <p class="hero-copy"><strong>DevLabOS 1.0 „Vanguard”</strong> to pełna dystrybucja Linux oparta na Debianie 12 Bookworm: pulpit XFCE, instalator Calamares, aktualizacje OTA i ekosystem narzędzi. <code>dinstall</code> jest osobnym, opcjonalnym instalatorem pakietów — nie samym systemem.</p>
-                    <div class="actions">
-                        <a class="button button-primary" href="#download">Pobierz ISO (1.0 Vanguard) <span class="button-arrow" aria-hidden="true">↓</span></a>
-                        <a class="button" href="https://github.com/DevLabStudy/DevLabOS">Zobacz projekt <span class="button-arrow" aria-hidden="true">↗</span></a>
-                    </div>
-                    <div class="version-note"><span>Wydanie</span> 1.0 Vanguard <span>Debian 12</span></div>
-                    <div class="hero-terminal" aria-label="Podgląd terminala DevLabOS">
-                        <div class="hero-terminal-bar">
-                            <span>devlabos@vanguard:~</span>
-                        </div>
-                        <div class="hero-terminal-body">
-                            <div><span class="term-prompt">$</span> <span id="hero-typed-cmd"></span><span class="term-cursor" aria-hidden="true"></span></div>
-                            <div id="hero-typed-out" style="color:#94a3b8;margin-top:6px;"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="hero-visual" role="group" aria-label="Interaktywne szczegóły DevLabOS 1.0 Vanguard">
-                    <div class="visual-glow"></div>
-                    <div class="visual-ring"></div>
-                    <span class="visual-star visual-star-one"></span>
-                    <span class="visual-star visual-star-two"></span>
-                    <button class="os-emblem" type="button" aria-label="Informacje o DevLabOS" aria-expanded="false" aria-controls="emblem-status">
-                        <svg viewBox="0 0 120 120" fill="none">
-                            <path d="M22 22h39c26 0 42 15 42 38S87 98 61 98H22V22Z" stroke="#4ade80" stroke-width="5"/>
-                            <path d="M42 42v36h19c13 0 21-7 21-18s-8-18-21-18H42Z" fill="url(#devlab-gradient)"/>
-                            <defs>
-                                <linearGradient id="devlab-gradient" x1="42" y1="42" x2="82" y2="78" gradientUnits="userSpaceOnUse">
-                                    <stop stop-color="#4ade80"/>
-                                    <stop offset="1" stop-color="#79b8ff"/>
-                                </linearGradient>
-                            </defs>
-                        </svg>
-                    </button>
-                    <div class="visual-caption" aria-live="polite">
-                        <span class="caption-default">LINUX DISTRIBUTION<strong>DEVLABOS</strong></span>
-                        <span class="emblem-status" id="emblem-status">DevLabOS 1.0 // Ready to deploy</span>
-                    </div>
-                    <div class="hero-badge hero-badge-top">
-                        <button class="float-card" type="button" aria-expanded="false" aria-controls="release-details">
-                            <span class="float-icon" aria-hidden="true">✦</span>
-                            <span class="float-copy">WYDANIE<strong>1.0 Vanguard</strong></span>
-                        </button>
-                        <div class="hero-popover" id="release-details" role="region" aria-label="Szczegóły wydania Vanguard">
-                            <h2>DevLabOS 1.0 Vanguard</h2>
-                            <dl>
-                                <dt>Data kompilacji</dt><dd>Grudzień 2026</dd>
-                                <dt>Architektura</dt><dd>amd64</dd>
-                                <dt>Środowisko</dt><dd>XFCE 4.18 · Adwaita-dark</dd>
-                                <dt>Instalator</dt><dd>Calamares</dd>
-                            </dl>
-                            <a href="#download">Przejdź do pobierania ↓</a>
-                        </div>
-                    </div>
-                    <div class="hero-badge hero-badge-bottom">
-                        <button class="float-card" type="button" aria-expanded="false" aria-controls="base-details">
-                            <span class="float-icon" aria-hidden="true">⌘</span>
-                            <span class="float-copy">STABILNA BAZA<strong>Debian 12 Bookworm</strong></span>
-                        </button>
-                        <div class="hero-popover" id="base-details" role="region" aria-label="Szczegóły techniczne bazy systemu">
-                            <h2>Baza systemu</h2>
-                            <dl>
-                                <dt>Jądro</dt><dd>Linux 6.1 LTS</dd>
-                                <dt>Firmware</dt><dd>non-free-firmware</dd>
-                                <dt>Menedżer pakietów</dt><dd>APT</dd>
-                                <dt>Wsparcie</dt><dd>Debian LTS</dd>
-                            </dl>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="facts" aria-label="Informacje o wydaniu">
-            <div class="wrap fact-grid">
-                <div class="fact"><span class="fact-label">Wydanie</span><span class="fact-value">1.0 Vanguard</span></div>
-                <div class="fact"><span class="fact-label">Baza systemu</span><span class="fact-value">Debian 12 Bookworm</span></div>
-                <div class="fact"><span class="fact-label">Projekt</span><span class="fact-value">Niezależna dystrybucja Linux</span></div>
-            </div>
-        </section>
-
-        <section class="section" id="features">
-            <div class="wrap">
-                <div class="section-heading">
-                    <div class="eyebrow">DevLabOS 1.0 Vanguard</div>
-                    <h2>Co wyróżnia DevLabOS 1.0 Vanguard?</h2>
-                    <p>Debian 12 u podstaw, dopracowany pulpit i narzędzia gotowe do pracy — bez zbędnych dodatków.</p>
-                </div>
-                <div class="feature-grid">
-                    <article class="feature">
-                        <div class="feature-icon" aria-hidden="true">⌘</div>
-                        <h3>Czysta i stabilna baza</h3>
-                        <p>Debian 12 (Bookworm) <code>amd64</code> z jądrem Linux 6.1 LTS. Pełne wsparcie <code>non-free-firmware</code> dla kart Wi-Fi, GPU i kontrolerów.</p>
-                    </article>
-                    <article class="feature">
-                        <div class="feature-icon" aria-hidden="true">◈</div>
-                        <h3>Lekkie środowisko XFCE Dark</h3>
-                        <p>XFCE z natywnym ciemnym motywem <code>Adwaita-dark</code>, identyfikacją wizualną Vanguard i niskim zużyciem pamięci RAM.</p>
-                    </article>
-                    <article class="feature">
-                        <div class="feature-icon" aria-hidden="true">↗</div>
-                        <h3>Graficzny instalator Calamares</h3>
-                        <p>Intuicyjna instalacja z partycjonowaniem dysku oraz sesja Live CD gotowa do pracy od razu po uruchomieniu.</p>
-                    </article>
-                    <article class="feature">
-                        <div class="feature-icon" aria-hidden="true">⌁</div>
-                        <h3>Gotowy na sieci, homelab i kod</h3>
-                        <p>Narzędzia diagnostyczne, terminal z banerem <code>devlabos-welcome</code> oraz środowisko do administracji i dewelopmentu.</p>
-                    </article>
-                    <article class="feature">
-                        <div class="feature-icon" aria-hidden="true">◇</div>
-                        <h3>Zero zbędnego oprogramowania</h3>
-                        <p>Bez telemetrii i narzuconych sklepów Snap/Flatpak w tle. Pakiety instalujesz i kontrolujesz przez <code>apt</code>.</p>
-                    </article>
-                    <article class="feature">
-                        <div class="feature-icon" aria-hidden="true">⌘</div>
-                        <h3>Ekosystem DevLabStudy</h3>
-                        <p>Otwarty projekt z dokumentacją i skryptami budującymi <code>live-build</code> na GitHubie oraz wsparciem społeczności.</p>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="gallery">
-            <div class="wrap">
-                <div class="section-heading">
-                    <div class="eyebrow">Zajrzyj do środka</div>
-                    <h2>Podgląd systemu.</h2>
-                    <p>Trzy koncepcyjne podglądy interfejsu — od uruchomienia obrazu, przez pulpit, aż po instalację na dysku. Właściwe zrzuty systemu zastąpią je po udostępnieniu.</p>
-                </div>
-                <div class="gallery-grid">
-                    <article class="gallery-card">
-                        <div class="window-bar" aria-hidden="true"><i class="window-dot"></i><i class="window-dot"></i><i class="window-dot"></i><span class="window-title">vanguard — boot</span></div>
-                        <div class="screen-placeholder">
-                            <div class="boot-mock" aria-hidden="true"><div class="boot-mark">DEVLABOS</div><div class="boot-sub">VANGUARD · LIVE SYSTEM</div><div class="boot-progress"></div></div>
-                            <img src="assets/screen-boot.png" alt="Ekran rozruchowy DevLabOS Vanguard" loading="lazy" decoding="async">
-                        </div>
-                        <div class="screen-caption"><span>01 / Uruchamianie</span><h3>Bootloader Vanguard</h3><p>Menu startowe i wybór sesji Live.</p></div>
-                    </article>
-                    <article class="gallery-card">
-                        <div class="window-bar" aria-hidden="true"><i class="window-dot"></i><i class="window-dot"></i><i class="window-dot"></i><span class="window-title">xfce — desktop</span></div>
-                        <div class="screen-placeholder">
-                            <div class="desktop-mock" aria-hidden="true"><div class="desktop-panel"></div><div class="desktop-dock"></div></div>
-                            <img src="assets/screen-desktop.png" alt="Pulpit XFCE DevLabOS z autorską tapetą" loading="lazy" decoding="async">
-                        </div>
-                        <div class="screen-caption"><span>02 / Pulpit</span><h3>XFCE Dark</h3><p>Ciemne środowisko i tapeta Vanguard.</p></div>
-                    </article>
-                    <article class="gallery-card">
-                        <div class="window-bar" aria-hidden="true"><i class="window-dot"></i><i class="window-dot"></i><i class="window-dot"></i><span class="window-title">calamares — setup</span></div>
-                        <div class="screen-placeholder">
-                            <div class="installer-mock" aria-hidden="true"><div class="installer-top">Instalator DevLabOS</div><div class="installer-body"><div class="installer-steps">Język<br>Strefa czasowa<br>Partycje<br>Użytkownik</div><div class="installer-main"><i></i><i></i><i></i><div class="installer-next"></div></div></div></div>
-                            <img src="assets/screen-installer.png" alt="Instalator Calamares DevLabOS" loading="lazy" decoding="async">
-                        </div>
-                        <div class="screen-caption"><span>03 / Instalacja</span><h3>Calamares</h3><p>Graficzna konfiguracja systemu na dysku.</p></div>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="ecosystem">
-            <div class="wrap">
-                <div class="section-heading fade-up">
-                    <div class="eyebrow">Ekosystem DevLabOS</div>
-                    <h2>dinstall v2.0+ oraz aktualizacje OTA.</h2>
-                    <p>Spójne narzędzia stworzone dla wygody codziennej pracy — od instalacji pakietów po bezobsługowe aktualizacje punktowe.</p>
-                </div>
-                <div class="ecosystem-grid">
-                    <article class="eco-card spotlight-card fade-up">
-                        <h3>Menedżer pakietów dinstall v2.0+</h3>
-                        <p>Osobne, opcjonalne narzędzie — nie element wymagany do działania systemu. Obsługuje natywne menedżery pakietów, GUI GTK, terminal i tryb <code>--portable</code>.</p>
-                        <div class="eco-tags">
-                            <span class="eco-tag">.deb &amp; .AppImage</span>
-                            <span class="eco-tag">GTK3 Dark</span>
-                            <span class="eco-tag">--portable</span>
-                        </div>
-                        <a class="eco-link" href="https://dinstall.devlabstudy.ovh/" target="_blank" rel="noopener noreferrer">Strona instalatora Dinstall ↗</a>
-                    </article>
-                    <article class="eco-card spotlight-card fade-up">
-                        <h3>DevLabOS OTA Updater (devlabos-update)</h3>
-                        <p>Wbudowany system aktualizacji punktowych bez konieczności pobierania i reinstalacji całego obrazu ISO. Pobiera manifest OTA, weryfikuje sumy SHA256 i aktualizuje system oraz pakiety bazowe.</p>
-                        <div class="eco-tags">
-                            <span class="eco-tag">Rolling OTA</span>
-                            <span class="eco-tag">Weryfikacja SHA256</span>
-                            <span class="eco-tag">GUI &amp; CLI</span>
-                        </div>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="updates">
-            <div class="wrap">
-                <div class="section-heading fade-up">
-                    <div class="eyebrow">Changelog / Roadmap</div>
-                    <h2>Aktualizacje i historia wydań.</h2>
-                    <p>Oddzielamy elementy wydane od planów — filtruj historię i sprawdź status kolejnych prac.</p>
-                </div>
-                <div class="roadmap-filters" role="group" aria-label="Filtruj oś czasu">
-                    <button type="button" data-roadmap-filter="all" aria-pressed="true">Wszystkie</button>
-                    <button type="button" data-roadmap-filter="released" aria-pressed="false">Wydane</button>
-                    <button type="button" data-roadmap-filter="planned" aria-pressed="false">Planowane</button>
-                </div>
-                <div class="timeline">
-                    <article class="timeline-item spotlight-card fade-up" data-roadmap-status="released">
-                        <span class="timeline-badge">Kod źródłowy · v1.1</span>
-                        <h3>Bezpieczniejsza aktualizacja OTA</h3>
-                        <p>Weryfikacja paczki przed instalacją, prywatny katalog tymczasowy oraz czytelniejsze zgłaszanie błędów. To wydanie kodu; obraz ISO i łatka OTA 1.1 nie są jeszcze dostępne.</p>
-                    </article>
-                    <article class="timeline-item spotlight-card fade-up" data-roadmap-status="released">
-                        <span class="timeline-badge">Wydanie stabilne · 1.0</span>
-                        <h3>DevLabOS 1.0 „Vanguard”</h3>
-                        <p>Baza Debian 12 Bookworm, lekkie środowisko XFCE, instalator graficzny Calamares oraz optymalizacja pod starszy i nowoczesny sprzęt x86_64.</p>
-                        <div class="changelog-extra" id="changelog-v1">
-                            <ul>
-                                <li>Jądro Linux 6.1 LTS z obsługą repozytoriów <code>contrib</code>, <code>non-free</code> i <code>non-free-firmware</code>.</li>
-                                <li>Ciemny motyw systemowy i spójna identyfikacja wizualna DevLabStudy.</li>
-                            </ul>
-                        </div>
-                    </article>
-                    <article class="timeline-item spotlight-card fade-up" data-roadmap-status="released">
-                        <span class="timeline-badge">Ekosystem · dinstall v2.1.1</span>
-                        <h3>Aktualizacja ekosystemu (Dinstall 2.1.1)</h3>
-                        <p>Installer GTK i CLI z aktualizacjami AppImage oraz .deb, weryfikacją SHA256 i natywną obsługą menedżerów pakietów.</p>
-                        <div class="changelog-extra" id="changelog-dinstall">
-                            <ul>
-                                <li>Bezpośrednia integracja z menu XFCE i automatyczne sprawdzanie aktualizacji narzędzia.</li>
-                            </ul>
-                        </div>
-                    </article>
-                    <article class="timeline-item spotlight-card fade-up" data-roadmap-status="planned">
-                        <span class="timeline-badge">Plan · przyszły obraz i łatka OTA</span>
-                        <h3>Publikacja przyszłej aktualizacji systemu</h3>
-                        <p>Przygotowanie i przetestowanie obrazu systemu lub pakietu aktualizacji wraz z sumą kontrolną. Aktualny manifest wskazuje dostępne wydanie 1.0.</p>
-                        <div class="changelog-extra" id="changelog-ota">
-                            <ul>
-                                <li>Automatyczny notifier w tle (<code>devlabos-update --notify</code>) oraz pełne wsparcie dla aktualizacji z poziomu terminala (<code>--cli</code>).</li>
-                            </ul>
-                        </div>
-                    </article>
-                </div>
-                <div class="updates-actions">
-                    <button class="button" id="toggle-changelog" type="button" aria-expanded="false">Rozwiń pełną listę zmian</button>
-                    <a class="button button-primary" href="https://github.com/DevLabStudy/devlabos/releases" target="_blank" rel="noopener">GitHub Releases <span class="button-arrow" aria-hidden="true">↗</span></a>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="download">
-            <div class="wrap">
-                <div class="section-heading">
-                    <div class="eyebrow">Pobierz i wypróbuj</div>
-                    <h2>DevLabOS 1.0 Vanguard.</h2>
-                    <p>Obraz instalacyjny dla komputerów 64-bitowych. Sprawdź dostępne pliki i notatki wydania w GitHub Releases.</p>
-                </div>
-                <div class="download-layout">
-                    <article class="download-card">
-                        <div class="download-head">
-                            <div><span class="release-label">Obraz instalacyjny · amd64</span><h3>devlabos-1.0-vanguard-amd64.iso</h3><p>Pobranie i informacje o plikach wydania</p></div>
-                            <div class="iso-icon" aria-hidden="true">ISO</div>
-                        </div>
-                        <div class="download-specs">
-                            <div class="download-spec"><span>ARCHITEKTURA</span><strong>x86_64 / amd64</strong></div>
-                            <div class="download-spec"><span>ŚRODOWISKO</span><strong>XFCE 4.18</strong></div>
-                            <div class="download-spec"><span>JĄDRO</span><strong>Linux 6.1 LTS</strong></div>
-                            <div class="download-spec"><span>BAZA</span><strong>Debian 12 Bookworm</strong></div>
-                        </div>
-                        <div class="download-actions">
-                            <a class="button button-download" href="https://github.com/devlabstudy/devlabos/releases/download/v1.0.0/devlabos-1.0-vanguard-amd64.iso">Pobierz ISO <span class="button-arrow" aria-hidden="true">↓</span></a>
-                            <a class="button" href="https://github.com/devlabstudy/devlabos/releases/tag/v1.0.0">Zobacz wydanie <span class="button-arrow" aria-hidden="true">↗</span></a>
-                        </div>
-                        <div class="manifest-status" id="manifest-status" role="status" aria-live="polite">
-                            <strong>Sprawdzanie manifestu wydań…</strong>
-                            <p id="manifest-status-copy">Pobieram wersję i opis aktualizacji z manifestu projektu.</p>
-                        </div>
-                        <p class="download-note">Wydanie v1.0.0 (Vanguard) · Rozmiar obrazu: 1.4 GB · Gotowe do pobrania z GitHub Releases.</p>
-                        <div class="checksum">
-                            <div><span class="checksum-label">SUMA KONTROLNA SHA256</span><code id="iso-sha256" class="checksum-value" data-sha256="d6b004a1f7d03e33b29ddbfbed050352782bbe773edd3b4fd51296d687b504f0">d6b004a1f7d03e33b29ddbfbed050352782bbe773edd3b4fd51296d687b504f0</code></div>
-                            <button class="copy-button" id="copy-sha256" type="button" data-copy="d6b004a1f7d03e33b29ddbfbed050352782bbe773edd3b4fd51296d687b504f0">Kopiuj SHA256</button>
-                        </div>
-                    </article>
-                    <aside class="requirements-card">
-                        <h3>Wymagania sprzętowe</h3>
-                        <div class="requirement"><span>Minimalne</span><ul><li>Architektura x86_64 (2 rdzenie)</li><li>2 GB pamięci RAM</li><li>20 GB przestrzeni dyskowej</li></ul></div>
-                        <div class="requirement"><span>Zalecane</span><ul><li>CPU 4 rdzenie</li><li>4+ GB pamięci RAM</li><li>25+ GB na dysku SSD</li></ul></div>
-                    </aside>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="readiness">
-            <div class="wrap">
-                <div class="section-heading">
-                    <div class="eyebrow">Przed pobraniem</div>
-                    <h2>Sprawdź, czy sprzęt pasuje.</h2>
-                    <p>Prosty lokalny test porównuje architekturę, pamięć i miejsce na dysku z wymaganiami Vanguard. Dane pozostają w tej przeglądarce.</p>
-                </div>
-                <div class="readiness-panel">
-                    <div class="readiness-form">
-                        <label for="readiness-arch">Architektura
-                            <select id="readiness-arch">
-                                <option value="x86_64">x86_64 / amd64</option>
-                                <option value="other">Inna architektura</option>
-                            </select>
-                        </label>
-                        <label for="readiness-ram">Pamięć RAM (GB)
-                            <input id="readiness-ram" type="number" min="1" max="512" value="4">
-                        </label>
-                        <label for="readiness-disk">Wolne miejsce (GB)
-                            <input id="readiness-disk" type="number" min="1" max="10000" value="25">
-                        </label>
-                    </div>
-                    <div class="readiness-result" id="readiness-result" role="status" aria-live="polite">
-                        <strong>Sprawdzanie wymagań…</strong>
-                        <p>Minimum: x86_64, 2 GB RAM i 20 GB miejsca. Zalecane: 4 GB RAM i 25 GB miejsca.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="install">
-            <div class="wrap">
-                <div class="section-heading">
-                    <div class="eyebrow">Od ISO do pulpitu</div>
-                    <h2>Szybki start i instalacja.</h2>
-                    <p>Utwórz nośnik startowy, wypróbuj sesję Live albo zainstaluj system. Zawsze zweryfikuj obraz i uważnie wybierz dysk docelowy.</p>
-                </div>
-                <div class="install-grid">
-                    <article class="install-step">
-                        <span class="step-number">01</span>
-                        <h3>Pobierz i zweryfikuj</h3>
-                        <p>Pobierz ISO i plik sumy kontrolnej z GitHub Releases, następnie zapisz je w tym samym katalogu.</p>
-                        <div class="code-block"><pre><code>sha256sum -c devlabos-1.0-vanguard-amd64.iso.sha256</code></pre><button class="copy-button" type="button" data-copy="sha256sum -c devlabos-1.0-vanguard-amd64.iso.sha256">Kopiuj komendę</button></div>
-                    </article>
-                    <article class="install-step">
-                        <span class="step-number">02</span>
-                        <h3>Przygotuj pendrive</h3>
-                        <p>Użyj pendrive’a o pojemności co najmniej 4 GB. Możesz skorzystać z Ventoy, Rufus (tryb ISO/DD) lub terminala Linux.</p>
-                        <div class="code-block"><pre><code>sudo dd if=devlabos-1.0-vanguard-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></pre><button class="copy-button" type="button" data-copy="sudo dd if=devlabos-1.0-vanguard-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync">Kopiuj komendę</button></div>
-                        <p class="install-warning">Uwaga: zastąp <code>/dev/sdX</code> właściwym urządzeniem. Polecenie nadpisuje wskazany dysk.</p>
-                    </article>
-                    <article class="install-step">
-                        <span class="step-number">03</span>
-                        <h3>Uruchom DevLabOS</h3>
-                        <p>Uruchom komputer z USB, przetestuj sesję Live lub kliknij na pulpicie ikonę „Zainstaluj DevLabOS 1.0 (Vanguard)”.</p>
-                    </article>
-                </div>
-                <details class="vm-details">
-                    <summary>Test w maszynie wirtualnej (QEMU / KVM)</summary>
-                    <div class="vm-content">
-                        <p>Uruchom sesję Live w QEMU z KVM i 4 GB pamięci RAM:</p>
-                        <div class="code-block"><pre><code>qemu-system-x86_64 -enable-kvm -m 4096 -smp 4 -cdrom devlabos-1.0-vanguard-amd64.iso -boot d -nic user,model=virtio</code></pre><button class="copy-button" type="button" data-copy="qemu-system-x86_64 -enable-kvm -m 4096 -smp 4 -cdrom devlabos-1.0-vanguard-amd64.iso -boot d -nic user,model=virtio">Kopiuj komendę</button></div>
-                    </div>
-                </details>
-            </div>
-        </section>
-
-        <section class="section" id="o-systemie">
-            <div class="wrap">
-                <div class="section-kicker">01 / Fundament</div>
-                <div class="base-panel">
-                    <div class="base-copy">
-                        <div class="eyebrow">Baza systemu</div>
-                        <h2>Debian 12.<br>Sprawdzona podstawa.</h2>
-                        <p>DevLabOS bazuje na Debianie 12 Bookworm — stabilnym wydaniu znanym z szerokiego ekosystemu pakietów i długiego wsparcia. Na tej bazie powstaje własna dystrybucja DevLabStudy.</p>
-                        <span class="base-tag">DEBIAN GNU/LINUX 12 · BOOKWORM</span>
-                    </div>
-                    <div class="base-visual" aria-hidden="true"><span class="debian-mark">∞</span></div>
-                </div>
-                <div class="architecture-flow" aria-label="Warstwy architektury DevLabOS">
-                    <article class="architecture-node"><span>01 / FUNDAMENT</span><strong>Debian 12</strong><p>Bookworm, APT i stabilne repozytoria Debiana.</p></article>
-                    <article class="architecture-node"><span>02 / PULPIT</span><strong>XFCE 4.18</strong><p>Lekka sesja Live z motywem Adwaita-dark.</p></article>
-                    <article class="architecture-node"><span>03 / INSTALACJA</span><strong>Calamares</strong><p>Graficzna ścieżka instalacji systemu na dysku.</p></article>
-                    <article class="architecture-node"><span>04 / UTRZYMANIE</span><strong>OTA + APT</strong><p>Manifest wersji, aktualizacje systemu i opcjonalny dinstall.</p></article>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="podejscie">
-            <div class="wrap">
-                <div class="section-heading">
-                    <div class="eyebrow">Więcej niż nazwa</div>
-                    <h2>System zbudowany z myślą o kontroli.</h2>
-                    <p>DevLabOS to niezależny projekt dystrybucji. Jego kierunek wyznaczają przejrzystość, świadome wybory i solidne fundamenty.</p>
-                </div>
-                <div class="story-panel">
-                    <div class="story-copy">
-                        <div class="section-kicker">Filozofia projektu</div>
-                        <h3>Najpierw fundament.<br>Potem własne decyzje.</h3>
-                        <p>Zamiast obiecywać uniwersalne rozwiązania, DevLabOS rozwija się krok po kroku. Wydanie Vanguard to punkt wyjścia do budowania systemu, którego założenia i zmiany są czytelne dla użytkownika.</p>
-                    </div>
-                    <div class="story-points">
-                        <div class="story-point">
-                            <span>01 — BAZA</span>
-                            <strong>Debian 12 Bookworm</strong>
-                            <p>Znany ekosystem pakietów i sprawdzone narzędzia.</p>
-                        </div>
-                        <div class="story-point">
-                            <span>02 — KIERUNEK</span>
-                            <strong>Rozwijany niezależnie</strong>
-                            <p>Autorski projekt w ekosystemie DevLabStudy.</p>
-                        </div>
-                        <div class="story-point">
-                            <span>03 — PODEJŚCIE</span>
-                            <strong>Bez pustych obietnic</strong>
-                            <p>Opisujemy bazę i aktualny etap projektu wprost.</p>
-                        </div>
-                        <div class="story-point">
-                            <span>04 — PLAN</span>
-                            <strong>Małe, przemyślane kroki</strong>
-                            <p>Kolejne elementy powstają wraz z rozwojem dystrybucji.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="zastosowania">
-            <div class="wrap">
-                <div class="section-heading">
-                    <div class="eyebrow">Dla ciekawych technologii</div>
-                    <h2>Jedna baza. Wiele pomysłów.</h2>
-                    <p>Linux sprawdza się w różnych rolach. DevLabOS jest projektem dla osób, które lubią poznawać system od środka i dopasowywać środowisko do własnych potrzeb.</p>
-                </div>
-                <div class="use-grid">
-                    <article class="use-card">
-                        <span class="use-index">SCENARIUSZ / 01</span>
-                        <h3>Codzienna praca</h3>
-                        <p>Znane narzędzia Debiana jako punkt wyjścia do własnego środowiska pracy.</p>
-                    </article>
-                    <article class="use-card">
-                        <span class="use-index">SCENARIUSZ / 02</span>
-                        <h3>Nauka Linuxa</h3>
-                        <p>Dobry pretekst, by odkrywać pakiety, konfigurację i działanie systemu GNU/Linux.</p>
-                    </article>
-                    <article class="use-card">
-                        <span class="use-index">SCENARIUSZ / 03</span>
-                        <h3>Wirtualne laboratorium</h3>
-                        <p>Możliwość poznawania dystrybucji w maszynie wirtualnej przed użyciem na sprzęcie.</p>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="wydanie">
-            <div class="wrap">
-                <div class="release-panel">
-                    <div>
-                        <span class="release-label">Aktualne wydanie</span>
-                        <h2>Vanguard.<br>Początek DevLabOS.</h2>
-                        <p>Wersja 1.0 to pierwsza odsłona autorskiej dystrybucji DevLabStudy, oparta na Debianie 12 Bookworm. Projekt jest rozwijany — kolejne informacje będą pojawiać się wraz z postępem prac.</p>
-                    </div>
-                    <div class="release-facts" aria-label="Szczegóły wydania">
-                        <div class="release-fact"><span>NAZWA WYDANIA</span><strong>1.0 Vanguard</strong></div>
-                        <div class="release-fact"><span>BAZA</span><strong>Debian GNU/Linux 12</strong></div>
-                        <div class="release-fact"><span>NAZWA KODOWA BAZY</span><strong>Bookworm</strong></div>
-                        <div class="release-fact"><span>STATUS</span><strong>Rozwijany projekt</strong></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="section" id="faq">
-            <div class="wrap">
-                <div class="section-heading">
-                    <div class="eyebrow">FAQ</div>
-                    <h2>Najczęstsze pytania.</h2>
-                    <p>Najważniejsze informacje o DevLabOS w skrócie.</p>
-                </div>
-                <div class="faq-list">
-                    <details>
-                        <summary>Czym jest DevLabOS?</summary>
-                        <div class="faq-answer"><p>DevLabOS to niezależna dystrybucja systemu Linux rozwijana w ramach DevLabStudy. Wydanie 1.0 Vanguard bazuje na Debianie 12 Bookworm.</p></div>
-                    </details>
-                    <details>
-                        <summary>Co oznacza nazwa Vanguard?</summary>
-                        <div class="faq-answer"><p>Vanguard to nazwa wydania 1.0 — pierwszego etapu projektu DevLabOS.</p></div>
-                    </details>
-                    <details>
-                        <summary>Czy mogę używać DevLabOS na swoim komputerze?</summary>
-                        <div class="faq-answer"><p>Wymagania i dostępne obrazy zależą od aktualnego etapu wydania. Przed instalacją sprawdź informacje publikowane przez projekt i przetestuj system w środowisku, które możesz bezpiecznie odtworzyć.</p></div>
-                    </details>
-                    <details>
-                        <summary>Gdzie zadać pytanie lub zgłosić problem?</summary>
-                        <div class="faq-answer"><p>Napisz do zespołu przez <a href="https://www.devlabstudy.ovh/kontakt">formularz kontaktowy DevLabStudy</a>.</p></div>
-                    </details>
-                    <details>
-                        <summary>Jakie jest domyślne hasło użytkownika w trybie Live?</summary>
-                        <div class="faq-answer"><p>W sesji Live użytkownik <code>user</code> loguje się automatycznie. Domyślne hasło to <code>live</code>; uprawnienia administratora uzyskasz przez <code>sudo</code> lub <code>su</code>.</p></div>
-                    </details>
-                    <details>
-                        <summary>Czy system obsługuje karty Wi-Fi i sterowniki własnościowe?</summary>
-                        <div class="faq-answer"><p>Tak. Obraz zawiera repozytoria <code>contrib</code>, <code>non-free</code> oraz <code>non-free-firmware</code>.</p></div>
-                    </details>
-                    <details>
-                        <summary>Jak zbudować własną wersję obrazu ze źródeł?</summary>
-                        <div class="faq-answer"><p>To repozytorium zawiera stronę i podglądy projektu; konfiguracja <code>live-build</code> oraz hooki nie są tu obecnie publikowane. Zobacz <a href="https://github.com/DevLabStudy/DevLabOS">repozytorium projektu</a>, aby śledzić dostępny kod.</p></div>
-                    </details>
-                </div>
-            </div>
-        </section>
-
-        <section class="cta">
-            <div class="wrap cta-panel">
-                <div>
-                    <h2>Chcesz porozmawiać o DevLabOS?</h2>
-                    <p>Skontaktuj się przez stronę DevLabStudy lub poznaj kod projektu.</p>
-                </div>
-                <div class="actions" style="margin-top:0">
-                    <a class="button button-primary" href="https://www.devlabstudy.ovh/kontakt">Przejdź do kontaktu <span class="button-arrow" aria-hidden="true">→</span></a>
-                    <a class="button" href="https://github.com/DevLabStudy/DevLabOS">GitHub <span class="button-arrow" aria-hidden="true">↗</span></a>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer>
-        <div class="wrap footer-inner">
-            <span>© 2026 DevLabStudy · DevLabOS</span>
-            <div class="footer-links">
-                <a href="https://www.devlabstudy.ovh/kontakt">Kontakt</a>
-                <a href="https://devlabstudy.ovh/polityka-prywatnosci">Polityka prywatności</a>
-                <a href="https://github.com/DevLabStudy/DevLabOS">GitHub</a>
-            </div>
+  <main id="top" class="container">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">DEBIAN 12 · AMD64 · XFCE 4.18</p>
+        <h1>DevLabOS <span>VANGUARD 1.0</span></h1>
+        <p>Gotowy obraz Live/instalator oparty na Debianie 12, z lekkim XFCE Dark i Calamares. Repozytorium zawiera nowszą warstwę kodu <strong>v1.1</strong>, ale nie opublikowano ISO v1.1 ani łatki OTA.</p>
+        <div class="actions">
+          <a class="button primary" href="#download">Pobierz ISO 1.0.0 ↓</a>
+          <a class="button" href="https://github.com/DevLabStudy/devlabos-vanguard" target="_blank" rel="noopener">Kod i overlay ↗</a>
         </div>
-    </footer>
-    <script>
-        document.querySelectorAll(".screen-placeholder img").forEach((image) => {
-            image.addEventListener("load", () => image.classList.add("loaded"));
-            image.addEventListener("error", () => image.remove());
-        });
+      </div>
+      <div class="hero-visual" aria-label="Warstwy systemu DevLabOS">
+        <div class="stack">
+          <div class="stack-layer"><span>LAYER 05</span><b>devlabos-update</b></div>
+          <div class="stack-layer"><span>LAYER 04</span><b>Optional dinstall</b></div>
+          <div class="stack-layer"><span>LAYER 03</span><b>APT · Services</b></div>
+          <div class="stack-layer"><span>LAYER 02</span><b>XFCE 4.18</b></div>
+          <div class="stack-layer"><span>LAYER 01</span><b>Debian 12 · Linux 6.1</b></div>
+        </div>
+      </div>
+    </section>
 
-        const checksum = document.querySelector("#iso-sha256");
-        const checksumButton = document.querySelector("#copy-sha256");
-        const checksumValue = checksum.dataset.sha256.trim();
-        if (/^[a-f\d]{64}$/i.test(checksumValue)) {
-            checksum.textContent = checksumValue;
-            checksum.classList.remove("checksum-pending");
-            checksumButton.disabled = false;
-            checksumButton.removeAttribute("aria-disabled");
-            checksumButton.dataset.copy = checksumValue;
-        }
+    <div class="version-grid" id="versions" aria-label="Rozdzielenie wersji">
+      <article class="version-card">
+        <span>Gotowy obraz ISO</span><strong>v1.0.0 · Vanguard</strong>
+        <small>Jedyny opublikowany obraz z checksumą. Debian 12, amd64, Linux 6.1 LTS.</small>
+      </article>
+      <article class="version-card">
+        <span>Kod źródłowy / overlay</span><strong>v1.1</strong>
+        <small>Updater, strona, pliki overlay i autostart. Nie oznacza to nowego ISO.</small>
+      </article>
+      <article class="version-card">
+        <span>Manifest OTA</span><strong>1.0</strong>
+        <small>Brak opublikowanej łatki .deb dla v1.1 i brak wersji OTA nowszej od 1.0.</small>
+      </article>
+    </div>
 
-        document.querySelectorAll("[data-copy]").forEach((button) => {
-            button.addEventListener("click", async () => {
-                const initialLabel = button.textContent;
-                try {
-                    await navigator.clipboard.writeText(button.dataset.copy);
-                    button.textContent = "Skopiowano!";
-                    window.setTimeout(() => {
-                        button.textContent = initialLabel;
-                    }, 1800);
-                } catch {
-                    button.textContent = "Nie udało się skopiować";
-                }
-            });
-        });
+    <section class="section" id="architecture">
+      <div class="section-head">
+        <div><p class="eyebrow">01 · SYSTEM I ARCHITEKTURA</p><h2>Co faktycznie składa się na DevLabOS</h2></div>
+        <p class="section-copy">Repozytorium zawiera stronę, manifest OTA, plik identyfikacji systemu, updater GTK/CLI i integrację menu/autostart. Nie zawiera konfiguracji i hooków <code>live-build</code> do samodzielnego odtworzenia ISO.</p>
+      </div>
+      <div class="cards-3">
+        <article class="card"><span class="label">FOUNDATION</span><h3>Debian 12 Bookworm</h3><p>Architektura amd64, Linux 6.1 LTS, repozytoria APT <code>main</code>, <code>contrib</code>, <code>non-free</code> i <code>non-free-firmware</code>.</p></article>
+        <article class="card"><span class="label">DESKTOP</span><h3>XFCE 4.18 Dark</h3><p>Ciemny motyw Adwaita-dark, sesja Live i graficzny instalator Calamares. Bez wymuszonych Snap/Flatpak i bez telemetrii w projekcie.</p></article>
+        <article class="card"><span class="label">UPDATE LAYER</span><h3>devlabos-update 1.1</h3><p>GUI GTK 3, tryby <code>--check</code>, <code>--cli</code>, <code>--notify</code>, walidacja manifestu HTTPS i sumy SHA256 przed instalacją łatki.</p></article>
+      </div>
 
-        const navLinks = [...document.querySelectorAll('.nav-links a[href^="#"]')];
-        const sections = navLinks
-            .map((link) => document.querySelector(link.getAttribute("href")))
-            .filter(Boolean);
+      <div class="section-head" style="margin-top:28px">
+        <div><p class="eyebrow">RELACJA Z DINSTALL</p><h2>System operacyjny i package runner</h2></div>
+      </div>
+      <div class="relation">
+        <article class="card"><span class="status stable">DevLabOS · system</span><h3 style="margin-top:14px">Baza, desktop, updater, pliki systemowe</h3><p>Dostarcza Debian 12, XFCE, Calamares, identyfikację <code>/etc/devlabos-release</code> i narzędzie aktualizacji systemowej.</p></article>
+        <span class="relation-arrow" aria-hidden="true">↔</span>
+        <article class="card"><span class="status dev">dinstall · narzędzie opcjonalne</span><h3 style="margin-top:14px">Instalowanie pakietów i zestawów</h3><p>Jeśli polecenie <code>dinstall</code> jest obecne, updater wywołuje <code>dinstall --update</code>. Brak dinstall powoduje tylko jawne pominięcie kroku, nie awarię.</p><div class="actions"><a class="button" href="https://dinstall.devlabstudy.ovh">Strona dinstall ↗</a></div></article>
+      </div>
+    </section>
 
-        const setActiveSection = (sectionId) => {
-            navLinks.forEach((link) => {
-                const active = link.hash === `#${sectionId}`;
-                link.classList.toggle("active", active);
-                if (active) {
-                    link.setAttribute("aria-current", "location");
-                } else {
-                    link.removeAttribute("aria-current");
-                }
-            });
-        };
+    <section class="section">
+      <div class="section-head">
+        <div><p class="eyebrow">02 · AKTUALIZACJE</p><h2>Co robi updater v1.1</h2></div>
+        <p class="section-copy">Updater nie traktuje zwykłego wydania kodu na GitHubie jako łatki systemowej. Nowsza wersja OTA musi mieć poprawny URL HTTPS do `.deb` i 64-znakową sumę SHA256.</p>
+      </div>
+      <div class="cards-2">
+        <pre class="command-box"><code>devlabos-update
+devlabos-update --check
+devlabos-update --cli
+devlabos-update --notify
+devlabos-update --version</code></pre>
+        <div class="card">
+          <h3>Kolejność wykonywania</h3>
+          <p>1. Pobranie i walidacja manifestu OTA.<br>2. <code>apt-get update</code> i <code>apt-get upgrade</code>.<br>3. <code>dinstall --update</code>, jeżeli dinstall istnieje.<br>4. Opcjonalna łatka `.deb` z weryfikacją SHA256.<br>5. Zmiana <code>VERSION</code> dopiero po pomyślnej instalacji.</p>
+        </div>
+      </div>
+      <div class="manifest-status" id="manifest-status" style="margin-top:14px">
+        <strong>Sprawdzanie manifestu OTA…</strong>
+        <p id="manifest-copy">Manifest jest odczytywany z <code>/updates/manifest.json</code>.</p>
+      </div>
+    </section>
 
-        if ("IntersectionObserver" in window) {
-            const visibleSections = new Set();
-            const sectionObserver = new IntersectionObserver((entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        visibleSections.add(entry.target);
-                    } else {
-                        visibleSections.delete(entry.target);
-                    }
-                });
-                const active = [...visibleSections].sort((a, b) =>
-                    Math.abs(a.getBoundingClientRect().top - innerHeight * .35) -
-                    Math.abs(b.getBoundingClientRect().top - innerHeight * .35)
-                )[0];
-                if (active) setActiveSection(active.id);
-            }, { rootMargin: "-25% 0px -60% 0px", threshold: 0 });
-            sections.forEach((section) => sectionObserver.observe(section));
+    <section class="section" id="requirements">
+      <div class="section-head">
+        <div><p class="eyebrow">03 · WYMAGANIA</p><h2>Specyfikacja opublikowana i profil testowy</h2></div>
+        <p class="section-copy">Repozytorium nie publikuje twardych minimów RAM i dysku dla obrazu. Poniżej oddzielamy fakty z ISO/README od parametrów użytych w przykładzie QEMU.</p>
+      </div>
+      <div class="requirements">
+        <div class="spec-list">
+          <div class="spec-row"><b>ARCHITEKTURA</b><span>amd64 / x86_64</span></div>
+          <div class="spec-row"><b>SYSTEM</b><span>Debian 12 Bookworm, Linux 6.1 LTS</span></div>
+          <div class="spec-row"><b>DESKTOP</b><span>XFCE 4.18 z Adwaita-dark</span></div>
+          <div class="spec-row"><b>INSTALATOR</b><span>Calamares + sesja Live</span></div>
+          <div class="spec-row"><b>OBRAZ</b><span>ok. 1,4 GB według wydania ISO v1.0.0</span></div>
+          <div class="spec-row"><b>NOŚNIK USB</b><span>co najmniej 4 GB</span></div>
+          <div class="spec-row"><b>QEMU TEST</b><span>4 GB RAM, 4 vCPU; KVM opcjonalny</span></div>
+        </div>
+        <aside class="honesty-note">
+          <h3>Minimum sprzętowe nie jest opublikowane</h3>
+          <p>Nie podajemy fikcyjnego progu procesora, RAM lub pojemności dysku jako wymogu oficjalnego. Repozytorium udokumentowało jedynie architekturę, rozmiar ISO, USB 4 GB i profil VM z 4 GB RAM oraz 4 vCPU.</p>
+          <p>W praktyce zarezerwuj więcej miejsca na aktualizacje APT i własne usługi homelab.</p>
+        </aside>
+      </div>
+    </section>
 
-            if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-                const revealObserver = new IntersectionObserver((entries, observer) => {
-                    entries.forEach((entry) => {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add("is-visible");
-                            observer.unobserve(entry.target);
-                        }
-                    });
-                }, { threshold: .12 });
-                document.querySelectorAll(".section, .facts, footer").forEach((section) => {
-                    section.classList.add("reveal-on-scroll");
-                    revealObserver.observe(section);
-                });
-            }
-        } else {
-            document.querySelectorAll(".section, .facts, footer").forEach((section) => {
-                section.classList.add("is-visible");
-            });
-        }
+    <section class="section" id="download">
+      <div class="section-head">
+        <div><p class="eyebrow">04 · POBIERANIE I INSTALACJA</p><h2>ISO v1.0.0 Vanguard</h2></div>
+        <p class="section-copy">Asset ISO i jego suma SHA256 pozostają przy historycznym Release v1.0.0, ponieważ repozytorium organizacji przechowuje kod i overlay, a nie dużych artefaktów ISO.</p>
+      </div>
+      <div class="cards-2">
+        <article class="card">
+          <span class="status stable">STABILNY OBRAZ ISO</span>
+          <h3 style="margin-top:15px">devlabos-1.0-vanguard-amd64.iso</h3>
+          <p>Pobierz również plik <code>.sha256</code>, sprawdź sumę i dopiero potem zapisz obraz na USB.</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/tobiaszkajzer/devlabos/releases/tag/v1.0.0">Pobierz ISO v1.0.0 ↓</a>
+          </div>
+          <pre class="command-box" style="margin-top:14px"><code>sha256sum -c devlabos-1.0-vanguard-amd64.iso.sha256</code></pre>
+        </article>
+        <article class="card">
+          <span class="status dev">KOD / OVERLAY v1.1</span>
+          <h3 style="margin-top:15px">Nie mylić z nowym ISO</h3>
+          <p>Tag <code>v1.1</code> obejmuje updater, stronę, manifest i pliki overlay. Nie zawiera konfiguracji live-build wymaganej do odtworzenia obrazu.</p>
+          <div class="actions">
+            <a class="button" href="https://github.com/DevLabStudy/devlabos-vanguard">Repozytorium v1.1 ↗</a>
+          </div>
+        </article>
+      </div>
+      <pre class="command-box" style="margin-top:14px"><code># Przykład testu ISO
+qemu-system-x86_64 \
+  -enable-kvm \
+  -m 4096 \
+  -smp 4 \
+  -cdrom devlabos-1.0-vanguard-amd64.iso \
+  -boot d \
+  -nic user,model=virtio</code></pre>
+      <p class="muted" style="margin:12px 0 0">Bez KVM usuń <code>-enable-kvm</code>. Wysyłanie ISO na urządzenie przez <code>dd</code> usuwa dane na wybranym nośniku — najpierw sprawdź nazwę urządzenia poleceniem <code>lsblk</code>.</p>
+    </section>
 
-        const dismissHeroDetails = (except) => {
-            document.querySelectorAll(".hero-badge").forEach((badge) => {
-                if (badge !== except) {
-                    badge.classList.remove("is-open", "is-hover", "is-focus");
-                    badge.querySelector("button").setAttribute("aria-expanded", "false");
-                }
-            });
-            const emblem = document.querySelector(".os-emblem");
-            if (emblem !== except) {
-                emblem.classList.remove("is-open");
-                emblem.setAttribute("aria-expanded", "false");
-            }
-        };
+    <section class="section">
+      <div class="section-head">
+        <div><p class="eyebrow">05 · HISTORIA</p><h2>Zmiany potwierdzone tagami i CHANGELOG</h2></div>
+      </div>
+      <div class="timeline">
+        <article class="timeline-item">
+          <time>v1.0.0</time>
+          <div><h3>Pierwszy obraz Vanguard</h3><p>Debian 12 Bookworm, amd64, Linux 6.1 LTS, XFCE 4.18, Calamares, Live ISO około 1,4 GB.</p></div>
+        </article>
+        <article class="timeline-item">
+          <time>v1.1</time>
+          <div><h3>Kod źródłowy i system overlay</h3><p>Utwardzenie OTA: poprawna walidacja manifestu, prywatny katalog pobierania, instalacja przez APT, wymagane SHA256 i zmiana wersji dopiero po sukcesie. Brak ISO i łatki OTA v1.1.</p></div>
+        </article>
+      </div>
+    </section>
 
-        document.querySelectorAll(".hero-badge").forEach((badge) => {
-            const trigger = badge.querySelector("button");
-            const updateExpanded = () => {
-                trigger.setAttribute("aria-expanded", String(
-                    badge.classList.contains("is-open") ||
-                    badge.classList.contains("is-hover") ||
-                    badge.classList.contains("is-focus")
-                ));
-            };
-            badge.addEventListener("pointerenter", () => {
-                badge.classList.add("is-hover");
-                updateExpanded();
-            });
-            badge.addEventListener("pointerleave", () => {
-                badge.classList.remove("is-hover");
-                updateExpanded();
-            });
-            badge.addEventListener("focusin", () => {
-                badge.classList.add("is-focus");
-                updateExpanded();
-            });
-            badge.addEventListener("focusout", (event) => {
-                if (!badge.contains(event.relatedTarget)) {
-                    badge.classList.remove("is-focus");
-                    updateExpanded();
-                }
-            });
-            trigger.addEventListener("click", () => {
-                const open = badge.classList.toggle("is-open");
-                if (!open) {
-                    badge.classList.remove("is-focus", "is-hover");
-                    trigger.blur();
-                }
-                updateExpanded();
-                if (open) dismissHeroDetails(badge);
-            });
-        });
+    <section class="section">
+      <div class="section-head">
+        <div><p class="eyebrow">06 · PREVIEW</p><h2>Podgląd kierunku interfejsu</h2></div>
+        <p class="section-copy">Grafiki w repozytorium są koncepcjami projektu, nie zrzutami potwierdzonymi z gotowego obrazu ISO.</p>
+      </div>
+      <div class="gallery">
+        <figure><img src="assets/screen-boot.png" alt="Koncepcja ekranu rozruchowego DevLabOS" loading="lazy"><figcaption>Boot preview · concept</figcaption></figure>
+        <figure><img src="assets/screen-desktop.png" alt="Koncepcja pulpitu XFCE DevLabOS" loading="lazy"><figcaption>XFCE desktop · concept</figcaption></figure>
+        <figure><img src="assets/screen-installer.png" alt="Koncepcja instalatora Calamares DevLabOS" loading="lazy"><figcaption>Calamares · concept</figcaption></figure>
+      </div>
+    </section>
 
-        const emblem = document.querySelector(".os-emblem");
-        const updateEmblemExpanded = () => {
-            emblem.setAttribute("aria-expanded", String(
-                emblem.classList.contains("is-open") ||
-                emblem.matches(":hover") ||
-                emblem === document.activeElement
-            ));
-        };
-        ["pointerenter", "pointerleave", "focusin", "focusout"].forEach((eventName) => {
-            emblem.addEventListener(eventName, updateEmblemExpanded);
-        });
-        emblem.addEventListener("click", () => {
-            if (emblem.classList.toggle("is-open")) dismissHeroDetails(emblem);
-            updateEmblemExpanded();
-        });
+    <section class="section">
+      <div class="section-head">
+        <div><p class="eyebrow">07 · ROADMAP</p><h2>Co jest planowane, a czego nie ma teraz</h2></div>
+      </div>
+      <div class="cards-3">
+        <article class="card"><span class="status dev">PLAN</span><h3 style="margin-top:14px">Konfiguracja live-build</h3><p>Publikacja i test automatu budującego ISO na podstawie repozytorium.</p></article>
+        <article class="card"><span class="status dev">PLAN</span><h3 style="margin-top:14px">Łatka OTA v1.1</h3><p>Wymaga paczki .deb, poprawnego SHA256 i wpisu w aktualnym manifeście.</p></article>
+        <article class="card"><span class="status dev">PLAN</span><h3 style="margin-top:14px">Nowy obraz ISO</h3><p>Nie nastąpi automatycznie wraz z tagiem kodu. Wymaga osobnego builda, testów i Release z assetami.</p></article>
+      </div>
+    </section>
 
-        document.addEventListener("pointerdown", (event) => {
-            if (!event.target.closest(".hero-badge, .os-emblem")) dismissHeroDetails();
-        });
-        document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape") {
-                dismissHeroDetails();
-                document.querySelectorAll(".hero-badge button, .os-emblem").forEach((trigger) => {
-                    trigger.setAttribute("aria-expanded", "false");
-                });
-                if (document.activeElement.matches(".hero-badge button, .os-emblem")) {
-                    document.activeElement.blur();
-                }
-            }
-        });
-        const scrollProgress = document.getElementById("scroll-progress");
-        const updateScrollProgress = () => {
-            if (!scrollProgress) return;
-            const max = document.documentElement.scrollHeight - window.innerHeight;
-            const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
-            scrollProgress.style.width = `${Math.min(100, Math.max(0, pct))}%`;
-        };
-        window.addEventListener("scroll", updateScrollProgress, { passive: true });
-        updateScrollProgress();
+    <section class="section" id="faq">
+      <div class="section-head">
+        <div><p class="eyebrow">08 · FAQ</p><h2>Pytania o wersje i aktualizacje</h2></div>
+      </div>
+      <div class="faq">
+        <details><summary>Czy DevLabOS 1.1 jest już dostępny jako ISO?</summary><p>Nie. ISO v1.0.0 jest jedynym opublikowanym obrazem. Tag v1.1 dotyczy kodu/overlayu i narzędzia aktualizacji.</p></details>
+        <details><summary>Czy v1.1 oznacza, że OTA aktualizuje istniejący ISO?</summary><p>Nie. Manifest nadal wskazuje 1.0 i nie zawiera patch_deb_url ani SHA256. Updater poprawnie odmawia traktowania wydania źródeł jako łatki.</p></details>
+        <details><summary>Czy dinstall jest instalowany automatycznie?</summary><p>Repozytorium nie zawiera pełnej konfiguracji ISO, więc nie potwierdza obecności dinstall w obrazie. Updater sprawdza jego istnienie i pomija krok, jeśli polecenie nie jest dostępne.</p></details>
+        <details><summary>Czy mogę odbudować ISO z tego repozytorium?</summary><p>Nie w obecnej formie. Brakuje konfiguracji i hooków live-build. Kod źródłowy strony i overlay można analizować, ale nie są kompletną recepturą obrazu.</p></details>
+      </div>
+    </section>
+  </main>
 
-        const fadeItems = [...document.querySelectorAll(".fade-up")];
-        if ("IntersectionObserver" in window && fadeItems.length) {
-            const fadeObserver = new IntersectionObserver((entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        const siblings = [...entry.target.parentElement.children].filter((el) => el.classList.contains("fade-up"));
-                        const idx = Math.max(0, siblings.indexOf(entry.target));
-                        entry.target.style.transitionDelay = `${Math.min(idx * 80, 320)}ms`;
-                        entry.target.classList.add("is-visible");
-                        fadeObserver.unobserve(entry.target);
-                    }
-                });
-            }, { threshold: 0.12 });
-            fadeItems.forEach((el) => fadeObserver.observe(el));
-        } else {
-            fadeItems.forEach((el) => el.classList.add("is-visible"));
-        }
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <span>DevLabStudy · DevLabOS Vanguard</span>
+      <nav class="footer-links" aria-label="Ekosystem DevLabStudy">
+        <a href="https://www.devlabstudy.ovh">DevLabStudy</a>
+        <a href="https://dinstall.devlabstudy.ovh">dinstall</a>
+        <a href="https://github.com/DevLabStudy/devlabos-vanguard">GitHub</a>
+      </nav>
+    </div>
+  </footer>
 
-        document.querySelectorAll(".spotlight-card").forEach((card) => {
-            card.addEventListener("pointermove", (e) => {
-                const rect = card.getBoundingClientRect();
-                card.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
-                card.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
-            });
-        });
-
-        const toggleChangelogBtn = document.getElementById("toggle-changelog");
-        if (toggleChangelogBtn) {
-            toggleChangelogBtn.addEventListener("click", () => {
-                const extras = document.querySelectorAll(".changelog-extra");
-                const expanded = toggleChangelogBtn.getAttribute("aria-expanded") === "true";
-                extras.forEach((el) => el.classList.toggle("open", !expanded));
-                toggleChangelogBtn.setAttribute("aria-expanded", String(!expanded));
-                toggleChangelogBtn.textContent = !expanded ? "Zwiń listę zmian" : "Rozwiń pełną listę zmian";
-            });
-        }
-
-        const roadmapFilters = [...document.querySelectorAll("[data-roadmap-filter]")];
-        const roadmapItems = [...document.querySelectorAll("[data-roadmap-status]")];
-        roadmapFilters.forEach((button) => {
-            button.addEventListener("click", () => {
-                const filter = button.dataset.roadmapFilter;
-                roadmapFilters.forEach((option) => {
-                    option.setAttribute("aria-pressed", String(option === button));
-                });
-                roadmapItems.forEach((item) => {
-                    item.hidden = filter !== "all" && item.dataset.roadmapStatus !== filter;
-                });
-            });
-        });
-
-        const readinessArch = document.getElementById("readiness-arch");
-        const readinessRam = document.getElementById("readiness-ram");
-        const readinessDisk = document.getElementById("readiness-disk");
-        const readinessResult = document.getElementById("readiness-result");
-        const updateReadiness = () => {
-            const ram = Number(readinessRam.value);
-            const disk = Number(readinessDisk.value);
-            const missing = [];
-            if (readinessArch.value !== "x86_64") missing.push("architektura x86_64");
-            if (!Number.isFinite(ram) || ram < 2) missing.push("co najmniej 2 GB RAM");
-            if (!Number.isFinite(disk) || disk < 20) missing.push("co najmniej 20 GB miejsca");
-            if (missing.length) {
-                readinessResult.querySelector("strong").textContent = "Poniżej wymagań minimalnych";
-                readinessResult.querySelector("p").textContent = `Brakuje: ${missing.join(", ")}.`;
-                return;
-            }
-            const recommended = ram >= 4 && disk >= 25;
-            readinessResult.querySelector("strong").textContent = recommended
-                ? "Spełnia wymagania zalecane"
-                : "Spełnia wymagania minimalne";
-            readinessResult.querySelector("p").textContent = recommended
-                ? "Sprzęt spełnia zalecenia dla DevLabOS Vanguard."
-                : "System powinien działać; rozważ 4 GB RAM i 25 GB miejsca dla większego komfortu.";
-        };
-        [readinessArch, readinessRam, readinessDisk].forEach((input) => {
-            input.addEventListener("input", updateReadiness);
-            input.addEventListener("change", updateReadiness);
-        });
-        updateReadiness();
-
+  <script>
         const manifestStatus = document.getElementById("manifest-status");
-        const manifestCopy = document.getElementById("manifest-status-copy");
-        fetch("updates/manifest.json", { cache: "no-cache" })
-            .then((response) => {
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                return response.json();
-            })
-            .then((manifest) => {
-                const latest = manifest?.latest_version;
-                const current = "1.0";
-                const versionPattern = /^\d+(?:\.\d+)+$/;
-                if (typeof latest !== "string" || !versionPattern.test(latest) || !Array.isArray(manifest.releases) ||
-                    !manifest.releases.every((release) => release && typeof release === "object" && !Array.isArray(release))) {
-                    throw new Error("Niepoprawny manifest OTA");
-                }
-                const matches = manifest.releases.filter((release) => release && release.version === latest);
-                if (matches.length !== 1) throw new Error("Brak jednoznacznego wpisu wydania OTA");
-                const { patch_deb_url: url = "", patch_sha256: digest = "" } = matches[0];
-                if (typeof url !== "string" || typeof digest !== "string" ||
-                    ((url || digest) && (!/^https:\/\/[^/?#]+/i.test(url) || !/^[a-fA-F0-9]{64}$/.test(digest)))) {
-                    throw new Error("Niepoprawne dane łatki OTA");
-                }
-                const parts = (version) => version.split(".").map(BigInt);
-                const a = parts(latest), b = parts(current);
-                let comparison = 0;
-                for (let i = 0; i < Math.max(a.length, b.length); i++) {
-                    if ((a[i] ?? 0n) !== (b[i] ?? 0n)) {
-                        comparison = (a[i] ?? 0n) > (b[i] ?? 0n) ? 1 : -1;
-                        break;
-                    }
-                }
-                manifestStatus.querySelector("strong").textContent = `Najnowszy manifest: ${latest}`;
-                manifestCopy.textContent = comparison > 0
-                    ? (url ? `Dla obrazu ${current} manifest wskazuje łatkę ${latest}.` : `Manifest wskazuje ${latest}, ale łatka OTA nie jest dostępna.`)
-                    : `Manifest nie wskazuje nowszej łatki dla obrazu ${current} Vanguard.`;
-            })
-            .catch(() => {
-                manifestStatus.querySelector("strong").textContent = "Status wydań niedostępny";
-                manifestCopy.textContent = "Nie udało się pobrać lub zweryfikować updates/manifest.json. Link do GitHub Releases pozostaje dostępny.";
-            });
-
-        const typedCmd = document.getElementById("hero-typed-cmd");
-        const typedOut = document.getElementById("hero-typed-out");
-        if (typedCmd && typedOut) {
-            const snippets = [
-                { cmd: "neofetch --os", out: "DevLabOS 1.0 Vanguard • Debian 12 Bookworm (x86_64) • XFCE 4.18" },
-                { cmd: "devlabos-update --check", out: "System aktualny (v1.0 Vanguard) • Wszystkie pakiety gotowe" },
-                { cmd: "dinstall --gui", out: "dinstall v2.1.1 • natywne pakiety APT" }
-            ];
-            let sIdx = 0;
-            let cIdx = 0;
-            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            if (reduceMotion) {
-                typedCmd.textContent = snippets[0].cmd;
-                typedOut.textContent = snippets[0].out;
+        const manifestCopy = document.getElementById("manifest-copy");
+        const numericVersion = (value) => String(value).split(".").map(Number).filter(Number.isFinite);
+        const compareVersions = (left, right) => {
+          const a = numericVersion(left);
+          const b = numericVersion(right);
+          const length = Math.max(a.length, b.length);
+          for (let i = 0; i < length; i += 1) {
+            const delta = (a[i] || 0) - (b[i] || 0);
+            if (delta !== 0) return Math.sign(delta);
+          }
+          return 0;
+        };
+        fetch("updates/manifest.json")
+          .then((response) => {
+            if (!response.ok) throw new Error("manifest");
+            return response.json();
+          })
+          .then((manifest) => {
+            const latest = manifest && manifest.latest_version;
+            const releases = manifest && manifest.releases;
+            if (typeof latest !== "string" || !Array.isArray(releases)) throw new Error("manifest");
+            const release = releases.filter((item) => item && item.version === latest);
+            if (release.length !== 1) throw new Error("manifest");
+            const target = release[0];
+            const comparison = compareVersions(latest, "1.0");
+            manifestStatus.querySelector("strong").textContent = `Manifest OTA: ${latest}`;
+            if (comparison <= 0) {
+              manifestCopy.textContent = `Manifest ${latest} nie wskazuje nowszej wersji punktowej niż opublikowany obraz 1.0.`;
+            } else if (!target.patch_deb_url || !target.patch_sha256) {
+              manifestCopy.textContent = `Manifest wskazuje ${latest}, ale łatka OTA nie jest dostępna. Wydanie kodu nie wystarcza.`;
             } else {
-                const typeTick = () => {
-                    const current = snippets[sIdx];
-                    if (cIdx <= current.cmd.length) {
-                        typedCmd.textContent = current.cmd.slice(0, cIdx);
-                        cIdx += 1;
-                        window.setTimeout(typeTick, 55);
-                    } else {
-                        typedOut.textContent = current.out;
-                        window.setTimeout(() => {
-                            sIdx = (sIdx + 1) % snippets.length;
-                            cIdx = 0;
-                            typedOut.textContent = "";
-                            typeTick();
-                        }, 2600);
-                    }
-                };
-                typeTick();
+              manifestCopy.textContent = `Manifest wskazuje łatkę OTA ${latest} z sumą SHA256.`;
             }
-        }
-    </script>
+          })
+          .catch(() => {
+            manifestStatus.querySelector("strong").textContent = "Status manifestu niedostępny";
+            manifestCopy.textContent = "Nie udało się pobrać lub zweryfikować updates/manifest.json. ISO 1.0.0 pozostaje dostępne w Release.";
+          });
+        const typedCmd = document.getElementById("typed-command");
+        if (typedCmd) typedCmd.textContent = "devlabos-update --check";
+
+        const themeToggle = document.getElementById("theme-toggle");
+        themeToggle.addEventListener("click", () => {
+          const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+          document.documentElement.dataset.theme = next;
+          try { localStorage.setItem("devlabos-theme", next); } catch (_) {}
+        });
+  </script>
 </body>
 </html>
